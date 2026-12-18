@@ -135,8 +135,18 @@ export function HazardMap({
     if (!map.isStyleLoaded()) return
 
     const selId = selectedIdRef.current ?? ''
-    const ringColor =
-      currentBasemapRef.current === 'light' ? '#0F172A' : '#FFFFFF'
+    const mode = currentBasemapRef.current
+    const ringColor = mode === 'light' ? '#0F172A' : '#FFFFFF'
+    const basePolyOpacity = mode === 'satellite' ? 0.56 : 0.78
+    const selPolyOpacity = mode === 'satellite' ? 0.84 : mode === 'dark' ? 0.95 : 0.94
+    const basePolyOutline =
+      mode === 'light'
+        ? '#1E293B'
+        : mode === 'dark'
+          ? 'rgba(255,255,255,0.65)'
+          : '#FFFFFF'
+    const basePolyWidth =
+      mode === 'satellite' ? 1.1 : mode === 'dark' ? 0.8 : 0.75
 
     const existingSource = map.getSource(SOURCE_ID) as GeoJSONSource | undefined
     if (!existingSource) {
@@ -165,8 +175,8 @@ export function HazardMap({
           'fill-opacity': [
             'case',
             ['==', ['get', 'building_id'], selId],
-            0.88,
-            0.68,
+            selPolyOpacity,
+            basePolyOpacity,
           ],
         },
       })
@@ -174,8 +184,8 @@ export function HazardMap({
       map.setPaintProperty(LAYER_POLY_FILL, 'fill-opacity', [
         'case',
         ['==', ['get', 'building_id'], selId],
-        0.88,
-        0.68,
+        selPolyOpacity,
+        basePolyOpacity,
       ])
     }
 
@@ -190,33 +200,38 @@ export function HazardMap({
           ['literal', ['Polygon', 'MultiPolygon']],
         ],
         paint: {
-          'line-color': [
-            'case',
-            ['==', ['get', 'building_id'], selId],
-            ringColor,
-            '#FFFFFF',
-          ],
-          'line-width': [
-            'case',
-            ['==', ['get', 'building_id'], selId],
-            2.5,
-            1,
-          ],
+          'line-color': basePolyOutline,
+          'line-width': basePolyWidth,
         },
       })
     } else {
-      map.setPaintProperty(LAYER_POLY_LINE, 'line-color', [
-        'case',
+      map.setPaintProperty(LAYER_POLY_LINE, 'line-color', basePolyOutline)
+      map.setPaintProperty(LAYER_POLY_LINE, 'line-width', basePolyWidth)
+    }
+
+    const selPolyLayerId = 'buildings-polygon-selected-line'
+    if (!map.getLayer(selPolyLayerId)) {
+      map.addLayer({
+        id: selPolyLayerId,
+        type: 'line',
+        source: SOURCE_ID,
+        filter: [
+          'all',
+          ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]],
+          ['==', ['get', 'building_id'], selId],
+        ],
+        paint: {
+          'line-color': ringColor,
+          'line-width': 2.5,
+        },
+      })
+    } else {
+      map.setFilter(selPolyLayerId, [
+        'all',
+        ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]],
         ['==', ['get', 'building_id'], selId],
-        ringColor,
-        '#FFFFFF',
       ])
-      map.setPaintProperty(LAYER_POLY_LINE, 'line-width', [
-        'case',
-        ['==', ['get', 'building_id'], selId],
-        2.5,
-        1,
-      ])
+      map.setPaintProperty(selPolyLayerId, 'line-color', ringColor)
     }
 
     if (!map.getLayer(LAYER_POINT_CIRCLE)) {
@@ -423,7 +438,7 @@ export function HazardMap({
     ]
     map.fitBounds(bounds, {
       padding: 64,
-      maxZoom: 17,
+      maxZoom: 18,
       duration: 650,
     })
   }, [fitBoundsTarget])
@@ -434,7 +449,7 @@ export function HazardMap({
     if (!map || !flyToTarget) return
     map.flyTo({
       center: [flyToTarget.lon, flyToTarget.lat],
-      zoom: Math.max(map.getZoom(), 17),
+      zoom: Math.max(map.getZoom(), 18),
       duration: 550,
     })
   }, [flyToTarget])

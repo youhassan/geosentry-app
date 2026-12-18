@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BuildingPreviewSidebar } from './components/BuildingPreviewSidebar'
+import { BuildingInspectorSidebar } from './components/BuildingInspectorSidebar'
 import { ControlSidebar } from './components/ControlSidebar'
 import { HazardMap } from './components/HazardMap'
 import { TopHeader } from './components/TopHeader'
@@ -268,7 +268,7 @@ export function App() {
         </main>
 
         {selectedBuilding && (
-          <BuildingPreviewSidebar
+          <BuildingInspectorSidebar
             building={selectedBuilding.properties}
             onClose={() => setSelectedBuilding(null)}
           />
