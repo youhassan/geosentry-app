@@ -120,11 +120,11 @@ export function TopHeader({
         <button
           type="button"
           onClick={onFitView}
-          title="Zoom to active cluster bounds"
-          className="h-8 px-2.5 rounded-md bg-slate-900 text-white hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+          aria-label="Fit view"
+          title="Fit view"
+          className="h-8 w-8 rounded-md bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
         >
-          <Crosshair className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Fit View</span>
+          <Crosshair className="h-4 w-4" />
         </button>
       </div>
     </header>

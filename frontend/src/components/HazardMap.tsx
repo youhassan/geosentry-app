@@ -315,6 +315,15 @@ export function HazardMap({
       syncLayers(map)
     })
 
+    map.on('dragstart', () => {
+      container.classList.add('is-dragging')
+      popup.remove()
+    })
+
+    map.on('dragend', () => {
+      container.classList.remove('is-dragging')
+    })
+
     map.on('mousemove', (e) => {
       const activeLayers = INTERACTIVE_LAYERS.filter((id) =>
         Boolean(map.getLayer(id)),
