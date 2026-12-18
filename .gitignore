@@ -17,6 +17,9 @@ backend/.env
 frontend/.env
 frontend/.env.local
 
+# Local roadmap notes
+ROADMAP.md
+
 # OS & Editor
 .DS_Store
 Thumbs.db
