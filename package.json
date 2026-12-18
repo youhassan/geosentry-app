@@ -1,0 +1,13 @@
+{
+  "name": "geosentry-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:backend": "python backend/run.py",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "prepare-data": "python backend/scripts/prepare_data.py",
+    "build": "npm --prefix frontend run build"
+  }
+}

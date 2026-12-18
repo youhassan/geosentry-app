@@ -323,12 +323,12 @@ export function HazardMap({
 
       const hits = map.queryRenderedFeatures(e.point, { layers: activeLayers })
       if (!hits.length) {
-        map.getCanvas().style.cursor = ''
+        container.classList.remove('is-feature-hover')
         popup.remove()
         return
       }
 
-      map.getCanvas().style.cursor = 'pointer'
+      container.classList.add('is-feature-hover')
       const rawProps = hits[0].properties ?? {}
       const bid = String(rawProps.building_id ?? '')
       const fullFeat = featuresByIdRef.current.get(bid)
@@ -430,5 +430,11 @@ export function HazardMap({
     })
   }, [flyToTarget])
 
-  return <div ref={containerRef} className="h-full w-full" />
+  return (
+    <div
+      ref={containerRef}
+      data-basemap={basemap}
+      className="geosentry-map h-full w-full"
+    />
+  )
 }

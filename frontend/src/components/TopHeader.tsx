@@ -36,14 +36,14 @@ export function TopHeader({
   onFitView,
 }: TopHeaderProps) {
   return (
-    <header className="h-13 w-full shrink-0 border-b border-slate-200 bg-white px-3 flex items-center justify-between gap-3">
-      {/* Left: Sidebar toggle + Brand */}
-      <div className="flex items-center gap-2.5 min-w-0">
+    <header className="h-13 w-full shrink-0 border-b border-slate-200 bg-white px-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      {/* Left: Sidebar toggle + Searchbar */}
+      <div className="flex items-center gap-2 min-w-0 justify-self-start w-full max-w-xs">
         <button
           type="button"
           onClick={onToggleLeftSidebar}
           title={leftSidebarOpen ? 'Hide control panel' : 'Show control panel'}
-          className={`h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+          className={`h-8 w-8 shrink-0 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
             leftSidebarOpen
               ? 'bg-slate-900 text-white'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -52,38 +52,7 @@ export function TopHeader({
           <PanelLeft className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded bg-slate-900 text-white flex items-center justify-center text-xs font-semibold tracking-tight font-mono">
-            GS
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-semibold tracking-tight text-slate-900">
-              GeoSentry
-            </span>
-            <span className="hidden md:inline text-xs text-slate-500 border-l border-slate-200 pl-2">
-              Chiba PS-InSAR Monitor
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Center: Cluster selector + Search input */}
-      <div className="flex items-center gap-2 flex-1 max-w-xl justify-center">
-        <select
-          aria-label="Select cluster"
-          value={selectedClusterId ?? ''}
-          onChange={(e) => onSelectCluster(e.target.value || null)}
-          className="h-8 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none cursor-pointer"
-        >
-          <option value="">All Clusters ({totalBuildingCount})</option>
-          {clusters.map((c) => (
-            <option key={c.cluster_id} value={c.cluster_id}>
-              {c.name} ({c.building_count})
-            </option>
-          ))}
-        </select>
-
-        <div className="relative flex-1 max-w-xs">
+        <div className="relative flex-1 min-w-0">
           <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -105,8 +74,25 @@ export function TopHeader({
         </div>
       </div>
 
+      {/* Center: Cluster selector */}
+      <div className="justify-self-center">
+        <select
+          aria-label="Select cluster"
+          value={selectedClusterId ?? ''}
+          onChange={(e) => onSelectCluster(e.target.value || null)}
+          className="h-8 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none cursor-pointer"
+        >
+          <option value="">All Clusters ({totalBuildingCount})</option>
+          {clusters.map((c) => (
+            <option key={c.cluster_id} value={c.cluster_id}>
+              {c.name} ({c.building_count})
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* Right: Basemap switcher + Fit View */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0 justify-self-end">
         <div
           role="group"
           aria-label="Map style"
