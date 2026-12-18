@@ -109,3 +109,28 @@ export interface BuildingTimeseries {
   historical: TimeseriesPoint[]
   forecast: ForecastPoint[]
 }
+
+export interface BuildingDetailResponse {
+  building: BuildingGeoJSONFeature
+  timeseries: BuildingTimeseries
+}
+
+export interface ChatHistoryItem {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface ChatRequest {
+  message: string
+  building_id?: string | null
+  cluster_id?: string | null
+  history?: ChatHistoryItem[]
+}
+
+export interface ChatResponse {
+  answer: string
+  sources: string[]
+  mode: 'placeholder' | 'rag'
+  context_building_id: string | null
+  context_cluster_id: string | null
+}
