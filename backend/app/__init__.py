@@ -1,0 +1,1 @@
+"""GeoSentry FastAPI backend package."""
