@@ -260,7 +260,7 @@ export function App() {
                 Backend Connection Error
               </div>
               <p className="mt-1 text-xs text-slate-600">{error}</p>
-              <p className="mt-1.5 text-[11px] font-mono text-slate-500">
+              <p className="mt-1.5 text-[11px] tabular-nums text-slate-500">
                 Start FastAPI on port 8000 to load live cluster data.
               </p>
             </div>

@@ -67,11 +67,11 @@ function createPopupContent(
   top.className = 'flex items-center justify-between gap-3'
 
   const idSpan = document.createElement('span')
-  idSpan.className = 'font-mono text-xs font-semibold text-slate-900'
+  idSpan.className = 'tabular-nums text-xs font-semibold text-slate-900'
   idSpan.textContent = buildingId
 
   const dispSpan = document.createElement('span')
-  dispSpan.className = 'font-mono text-xs font-medium text-slate-700'
+  dispSpan.className = 'tabular-nums text-xs font-medium text-slate-700'
   dispSpan.textContent =
     netDisp !== null && !Number.isNaN(netDisp)
       ? `${netDisp.toFixed(1)} mm`
@@ -99,7 +99,7 @@ function createPopupContent(
 
   if (riskScore !== null && !Number.isNaN(riskScore)) {
     const riskRow = document.createElement('div')
-    riskRow.className = 'mt-1 text-[10px] font-mono text-slate-500'
+    riskRow.className = 'mt-1 text-[10px] tabular-nums text-slate-500'
     riskRow.textContent = `Risk score: ${riskScore.toFixed(3)}`
     root.appendChild(riskRow)
   }

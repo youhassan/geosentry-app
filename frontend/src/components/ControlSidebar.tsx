@@ -59,7 +59,7 @@ export function ControlSidebar({
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Active Scope
           </span>
-          <span className="text-[11px] font-mono text-slate-500">
+          <span className="text-[11px] tabular-nums text-slate-500">
             {activeCluster
               ? `${activeCluster.date_start ?? ''} → ${activeCluster.date_end ?? ''}`
               : '2015-05 → 2020-12'}
@@ -69,7 +69,7 @@ export function ControlSidebar({
           <h2 className="text-sm font-semibold text-slate-900">
             {activeCluster ? activeCluster.name : 'All Kujukuri Clusters'}
           </h2>
-          <span className="text-xs font-mono font-semibold text-slate-900">
+          <span className="text-xs tabular-nums font-semibold text-slate-900">
             {visibleFeatures.length} / {activeTotal}
           </span>
         </div>
@@ -105,12 +105,12 @@ export function ControlSidebar({
             onClick={() => onSelectHazard(null)}
             className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${
               selectedHazard === null
-                ? 'bg-slate-900 text-white font-medium'
-                : 'text-slate-700 hover:bg-slate-100'
+                ? 'bg-slate-100 text-slate-950 font-semibold'
+                : 'text-slate-700 hover:bg-slate-50'
             }`}
           >
             <span>All Hazard Levels</span>
-            <span className="font-mono">{activeTotal}</span>
+            <span className="tabular-nums text-slate-600">{activeTotal}</span>
           </button>
 
           {HAZARD_ORDER.map((level) => {
@@ -135,7 +135,7 @@ export function ControlSidebar({
                   />
                   <span className="truncate">{meta.shortLabel}</span>
                 </span>
-                <span className="font-mono text-slate-600">{count}</span>
+                <span className="tabular-nums text-slate-600">{count}</span>
               </button>
             )
           })}
@@ -159,8 +159,8 @@ export function ControlSidebar({
                 }
                 className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${
                   active
-                    ? 'bg-slate-900 text-white font-medium'
-                    : 'text-slate-700 hover:bg-slate-100'
+                    ? 'bg-slate-100 text-slate-950 font-semibold'
+                    : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 <span className="truncate">{cluster.name}</span>
@@ -169,14 +169,16 @@ export function ControlSidebar({
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
                         active
-                          ? 'bg-slate-700 text-slate-100'
+                          ? 'bg-white text-slate-600'
                           : 'bg-slate-100 text-slate-600'
                       }`}
                     >
                       Forecast
                     </span>
                   )}
-                  <span className="font-mono">{cluster.building_count}</span>
+                  <span className="tabular-nums text-slate-600">
+                    {cluster.building_count}
+                  </span>
                 </span>
               </button>
             )
@@ -220,7 +222,7 @@ export function ControlSidebar({
                         className="h-2 w-2 rounded-full shrink-0"
                         style={{ backgroundColor: meta.color }}
                       />
-                      <span className="font-mono text-xs font-semibold text-slate-900">
+                      <span className="tabular-nums text-xs font-semibold text-slate-900">
                         {p.building_id}
                       </span>
                     </div>
@@ -228,7 +230,7 @@ export function ControlSidebar({
                       {p.hazard_label}
                     </p>
                   </div>
-                  <div className="text-right shrink-0 font-mono">
+                  <div className="text-right shrink-0 tabular-nums">
                     <div className="text-xs font-medium text-slate-900">
                       {p.net_disp_mm !== null
                         ? `${p.net_disp_mm.toFixed(1)} mm`

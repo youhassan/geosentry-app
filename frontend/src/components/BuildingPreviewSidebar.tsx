@@ -28,13 +28,13 @@ export function BuildingPreviewSidebar({
               className="h-2.5 w-2.5 rounded-full shrink-0"
               style={{ backgroundColor: meta.color }}
             />
-            <h2 className="font-mono text-sm font-semibold text-slate-900">
+            <h2 className="tabular-nums text-sm font-semibold text-slate-900">
               {building.building_id}
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-slate-500">
             {building.cluster_name} · Scatterer{' '}
-            <span className="font-mono">{building.ps_ids ?? 'N/A'}</span>
+            <span className="tabular-nums">{building.ps_ids ?? 'N/A'}</span>
           </p>
         </div>
 
@@ -81,31 +81,31 @@ export function BuildingPreviewSidebar({
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-md bg-slate-50 p-2.5">
               <div className="text-[11px] text-slate-500">Net Displacement</div>
-              <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900">
+              <div className="mt-0.5 tabular-nums text-sm font-semibold text-slate-900">
                 {fmt(building.net_disp_mm, ' mm', 2)}
               </div>
             </div>
             <div className="rounded-md bg-slate-50 p-2.5">
               <div className="text-[11px] text-slate-500">Risk Score</div>
-              <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900">
+              <div className="mt-0.5 tabular-nums text-sm font-semibold text-slate-900">
                 {fmt(building.final_risk_score, '', 3)}
               </div>
             </div>
             <div className="rounded-md bg-slate-50 p-2.5">
               <div className="text-[11px] text-slate-500">Trend Velocity</div>
-              <div className="mt-0.5 font-mono text-xs font-medium text-slate-900">
+              <div className="mt-0.5 tabular-nums text-xs font-medium text-slate-900">
                 {fmt(building.trend_vel_mm_yr, ' mm/yr', 2)}
               </div>
             </div>
             <div className="rounded-md bg-slate-50 p-2.5">
               <div className="text-[11px] text-slate-500">Last 120d Velocity</div>
-              <div className="mt-0.5 font-mono text-xs font-medium text-slate-900">
+              <div className="mt-0.5 tabular-nums text-xs font-medium text-slate-900">
                 {fmt(building.vel_last_120d_mm_yr, ' mm/yr', 2)}
               </div>
             </div>
             <div className="rounded-md bg-slate-50 p-2.5">
               <div className="text-[11px] text-slate-500">Mean Coherence</div>
-              <div className="mt-0.5 font-mono text-xs font-medium text-slate-900">
+              <div className="mt-0.5 tabular-nums text-xs font-medium text-slate-900">
                 {fmt(building.mean_coherence, '', 3)}
               </div>
             </div>
@@ -129,13 +129,13 @@ export function BuildingPreviewSidebar({
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-md bg-slate-50 p-2.5">
                 <div className="text-[11px] text-slate-500">12m Forecast Delta</div>
-                <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900">
+                <div className="mt-0.5 tabular-nums text-sm font-semibold text-slate-900">
                   {fmt(building.forecast_12m_delta_mm, ' mm', 2)}
                 </div>
               </div>
               <div className="rounded-md bg-slate-50 p-2.5">
                 <div className="text-[11px] text-slate-500">Projected Net</div>
-                <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900">
+                <div className="mt-0.5 tabular-nums text-sm font-semibold text-slate-900">
                   {fmt(building.projected_12m_net_mm, ' mm', 2)}
                 </div>
               </div>
@@ -154,7 +154,7 @@ export function BuildingPreviewSidebar({
         </div>
 
         {/* Coordinates */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
           <span>
             {building.centroid_lat.toFixed(5)}, {building.centroid_lon.toFixed(5)}
           </span>
