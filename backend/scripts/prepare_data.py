@@ -27,6 +27,20 @@ TS_OUT_DIR = PROCESSED_DIR / "timeseries"
 
 NULL_TOKENS = {"", "none", "null", "nan", "na"}
 
+MODEL_LABELS = {
+    "1_Linear_Harmonic": "Linear Harmonic",
+    "2_AutoKnot_Piecewise": "Auto-Knot Piecewise",
+    "3_Smooth_BSpline": "Smooth B-Spline",
+    "4_Holt_Damped_ETS": "Holt Damped ETS",
+    "5_ARIMA_Momentum": "ARIMA Momentum",
+}
+
+
+def format_model_name(raw_name: str | None) -> str | None:
+    if not raw_name:
+        return None
+    return MODEL_LABELS.get(raw_name, raw_name)
+
 
 def parse_str(val: Any) -> str | None:
     """Return a trimmed string, or None for empty/null-like tokens."""
@@ -117,6 +131,33 @@ def load_forecast_reports() -> dict[str, dict[str, str]]:
     return forecasts
 
 
+def load_forecast_curves() -> dict[str, list[dict[str, Any]]]:
+    """Load future forecast curve points keyed by unique_ps_id or building_id."""
+    curves: dict[str, list[dict[str, Any]]] = {}
+    fc_dir = RAW_DIR / "forecasts"
+    if not fc_dir.exists():
+        return curves
+    for csv_path in sorted(fc_dir.glob("*_forecast_curves.csv")):
+        with csv_path.open("r", encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                key = parse_str(row.get("building_id")) or parse_str(
+                    row.get("unique_ps_id")
+                )
+                iso_date = parse_str(row.get("date"))
+                pred = parse_float(row.get("predicted_mm"))
+                if not key or not iso_date or pred is None:
+                    continue
+                curves.setdefault(key, []).append(
+                    {
+                        "date": iso_date,
+                        "predicted_mm": pred,
+                        "lower_95_mm": parse_float(row.get("lower_95_mm")),
+                        "upper_95_mm": parse_float(row.get("upper_95_mm")),
+                    }
+                )
+    return curves
+
+
 def load_polygon_geometries() -> dict[str, dict[str, Any]]:
     """Load optional Polygon/MultiPolygon geometries keyed by building_id."""
     polygons: dict[str, dict[str, Any]] = {}
@@ -192,10 +233,11 @@ def classify_hazard(
             level = "normal"
             action = "Routine monitoring only — stable within seasonal bounds"
 
-        selected_model = (
+        raw_model = (
             parse_str(forecast_row.get("selected_model"))
             or "Harmonic Piecewise Ridge"
         )
+        selected_model = format_model_name(raw_model)
         return True, "forecast", level, forecast_status, action, selected_model
 
     tier = priority_tier or "P4 - Normal"
@@ -274,6 +316,33 @@ def build_buildings_geojson(
             if fc_row
             else None
         )
+        detected_knot_yr = (
+            parse_float(fc_row.get("detected_knot_yr")) if fc_row else None
+        )
+        backtest_rmse_mm = (
+            parse_float(fc_row.get("backtest_rmse_mm")) if fc_row else None
+        )
+
+        cusum_ratio = (
+            parse_float(fc_row.get("cusum_ratio"))
+            if fc_row and parse_float(fc_row.get("cusum_ratio")) is not None
+            else parse_float(row.get("cusum_ratio"))
+        )
+        score_weighted = (
+            parse_float(fc_row.get("score_weighted"))
+            if fc_row and parse_float(fc_row.get("score_weighted")) is not None
+            else parse_float(row.get("score_weighted"))
+        )
+        lof_score = (
+            parse_float(fc_row.get("lof_score"))
+            if fc_row and parse_float(fc_row.get("lof_score")) is not None
+            else parse_float(row.get("lof_score"))
+        )
+        final_risk_score = (
+            parse_float(fc_row.get("final_risk_score"))
+            if fc_row and parse_float(fc_row.get("final_risk_score")) is not None
+            else parse_float(row.get("final_risk_score"))
+        )
 
         properties = {
             "building_id": bid,
@@ -301,14 +370,14 @@ def build_buildings_geojson(
             "diff_tilt_mm_yr": parse_float(feat_row.get("diff_tilt_mm_yr")),
             "seasonal_amp_mm": parse_float(feat_row.get("seasonal_amp_mm")),
             "neighborhood_z_score": parse_float(row.get("neighborhood_z_score")),
-            "cusum_ratio": parse_float(row.get("cusum_ratio")),
+            "cusum_ratio": cusum_ratio,
             "cusum_alert": parse_bool(row.get("cusum_alert")),
             "changepoint_date": parse_str(row.get("changepoint_date")),
             "priority_code": parse_int(row.get("priority_code")),
             "priority_tier": priority_tier,
-            "score_weighted": parse_float(row.get("score_weighted")),
-            "lof_score": parse_float(row.get("lof_score")),
-            "final_risk_score": parse_float(row.get("final_risk_score")),
+            "score_weighted": score_weighted,
+            "lof_score": lof_score,
+            "final_risk_score": final_risk_score,
             "has_forecast": has_forecast,
             "status_source": status_source,
             "hazard_level": hazard_level,
@@ -320,6 +389,8 @@ def build_buildings_geojson(
             "end_2020_residual_mm": end_resid,
             "late_breach_95ci": late_breach,
             "selected_model": selected_model,
+            "detected_knot_yr": detected_knot_yr,
+            "backtest_rmse_mm": backtest_rmse_mm,
         }
 
         features.append(
@@ -335,7 +406,8 @@ def build_buildings_geojson(
 
 def build_cluster_timeseries(
     buildings_by_id: dict[str, dict[str, Any]],
-) -> dict[str, dict[str, str]]:
+    forecast_curves: dict[str, list[dict[str, Any]]],
+) -> dict[str, dict[str, Any]]:
     """Parse per-cluster timeseries CSVs and write processed JSON per cluster."""
     TS_OUT_DIR.mkdir(parents=True, exist_ok=True)
     ts_dir = RAW_DIR / "multi_cluster_anomely" / "data"
@@ -364,13 +436,20 @@ def build_cluster_timeseries(
                     if val is not None:
                         historical.append({"date": iso_date, "disp_mm": val})
 
+                uid = bprops.get("unique_ps_id")
+                fc_series = (
+                    forecast_curves.get(bid)
+                    or (forecast_curves.get(uid) if uid else None)
+                    or []
+                )
+
                 by_cluster.setdefault(cid, {})[bid] = {
                     "building_id": bid,
                     "cluster_id": cid,
                     "ps_ids": bprops.get("ps_ids") or parse_str(row.get("ps_ids")),
                     "changepoint_date": bprops.get("changepoint_date"),
                     "historical": historical,
-                    "forecast": [],
+                    "forecast": fc_series,
                 }
 
             for cid, payload in by_cluster.items():
@@ -460,6 +539,7 @@ def main() -> None:
 
     feature_map = load_feature_enrichments()
     forecast_map = load_forecast_reports()
+    forecast_curves = load_forecast_curves()
     polygon_map = load_polygon_geometries()
 
     geojson = build_buildings_geojson(
@@ -480,7 +560,7 @@ def main() -> None:
         feat["properties"]["building_id"]: feat["properties"]
         for feat in geojson["features"]
     }
-    date_meta = build_cluster_timeseries(buildings_by_id)
+    date_meta = build_cluster_timeseries(buildings_by_id, forecast_curves)
     clusters = build_clusters_summary(geojson["features"], date_meta)
 
     clusters_out = PROCESSED_DIR / "clusters.json"

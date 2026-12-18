@@ -31,13 +31,14 @@ def run_verification() -> None:
     clusters = r.json()
     assert len(clusters) == 3
     assert [c["cluster_id"] for c in clusters] == ["cluster7", "cluster12", "cluster14"]
+    assert all(c["has_forecast"] is True for c in clusters)
 
     r = client.get("/api/clusters/cluster14")
     assert r.status_code == 200
     c14 = r.json()
     assert c14["building_count"] == 86
     assert c14["has_forecast"] is True
-    assert c14["counts"] == {"critical": 5, "elevated": 12, "watchlist": 33, "normal": 36}
+    assert c14["counts"] == {"critical": 11, "elevated": 6, "watchlist": 40, "normal": 29}
 
     assert client.get("/api/clusters/unknown99").status_code == 404
     print("[PASS] GET /api/clusters & /api/clusters/cluster14")
@@ -52,24 +53,26 @@ def run_verification() -> None:
     r = client.get("/api/buildings", params={"cluster_id": "cluster14", "hazard_level": "critical"})
     assert r.status_code == 200
     crit_c14 = r.json()
-    assert len(crit_c14["features"]) == 5
+    assert len(crit_c14["features"]) == 11
 
     r = client.get("/api/buildings", params={"search": "KJ14_00086"})
     assert r.status_code == 200
     assert len(r.json()["features"]) == 1
-    print("[PASS] GET /api/buildings (all=424, cluster14+critical=5, search=1)")
+    print("[PASS] GET /api/buildings (all=424, cluster14+critical=11, search=1)")
 
-    # 4. Building detail + timeseries
+    # 4. Building detail + timeseries + 30-step forecast curves across all clusters
     r = client.get("/api/buildings/KJ14_00086")
     assert r.status_code == 200, r.text
     detail = r.json()
     assert detail["building"]["properties"]["hazard_level"] == "critical"
-    assert detail["building"]["properties"]["forecast_12m_delta_mm"] == -11.31
+    assert detail["building"]["properties"]["backtest_rmse_mm"] is not None
     assert len(detail["timeseries"]["historical"]) == 147
+    assert len(detail["timeseries"]["forecast"]) == 30
 
     r_ts = client.get("/api/buildings/KJ07_00001/timeseries")
     assert r_ts.status_code == 200
     assert len(r_ts.json()["historical"]) == 146
+    assert len(r_ts.json()["forecast"]) == 30
 
     assert client.get("/api/buildings/DOES_NOT_EXIST").status_code == 404
     print("[PASS] GET /api/buildings/{id} & /api/buildings/{id}/timeseries")

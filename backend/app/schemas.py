@@ -83,6 +83,8 @@ class BuildingProperties(BaseModel):
     end_2020_residual_mm: float | None = None
     late_breach_95ci: bool | None = None
     selected_model: str | None = None
+    detected_knot_yr: float | None = None
+    backtest_rmse_mm: float | None = None
 
 
 class GeoJSONGeometry(BaseModel):

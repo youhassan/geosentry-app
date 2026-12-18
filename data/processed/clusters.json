@@ -4,7 +4,7 @@
     "name": "Kujukuri — Cluster 7",
     "region": "Kujukuri, Chiba, Japan",
     "building_count": 152,
-    "has_forecast": false,
+    "has_forecast": true,
     "geometry_mode": "polygon",
     "date_start": "2015-05-07",
     "date_end": "2020-12-24",
@@ -20,19 +20,19 @@
       35.376008
     ],
     "counts": {
-      "critical": 2,
-      "elevated": 9,
+      "critical": 0,
+      "elevated": 11,
       "watchlist": 19,
       "normal": 122
     },
-    "last_updated": "2026-12-18T16:09:20+00:00"
+    "last_updated": "2026-12-18T21:30:40+00:00"
   },
   {
     "cluster_id": "cluster12",
     "name": "Kujukuri — Cluster 12",
     "region": "Kujukuri, Chiba, Japan",
     "building_count": 186,
-    "has_forecast": false,
+    "has_forecast": true,
     "geometry_mode": "polygon",
     "date_start": "2015-05-07",
     "date_end": "2020-12-24",
@@ -48,12 +48,12 @@
       35.716277
     ],
     "counts": {
-      "critical": 37,
-      "elevated": 132,
+      "critical": 169,
+      "elevated": 0,
       "watchlist": 17,
       "normal": 0
     },
-    "last_updated": "2026-12-18T16:09:20+00:00"
+    "last_updated": "2026-12-18T21:30:40+00:00"
   },
   {
     "cluster_id": "cluster14",
@@ -76,11 +76,11 @@
       35.652109
     ],
     "counts": {
-      "critical": 5,
-      "elevated": 12,
-      "watchlist": 33,
-      "normal": 36
+      "critical": 11,
+      "elevated": 6,
+      "watchlist": 40,
+      "normal": 29
     },
-    "last_updated": "2026-12-18T16:09:20+00:00"
+    "last_updated": "2026-12-18T21:30:40+00:00"
   }
 ]

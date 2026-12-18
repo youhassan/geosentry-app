@@ -204,6 +204,22 @@ export function BuildingInspectorSidebar({
                       : 'Within Bounds'}
                 </div>
               </div>
+              {building.backtest_rmse_mm !== null && (
+                <div className="rounded-md bg-slate-50 p-2.5">
+                  <div className="text-[11px] text-slate-500">Backtest RMSE</div>
+                  <div className="mt-0.5 tabular-nums text-xs font-semibold text-slate-900">
+                    {fmt(building.backtest_rmse_mm, ' mm', 2)}
+                  </div>
+                </div>
+              )}
+              {building.detected_knot_yr !== null && (
+                <div className="rounded-md bg-slate-50 p-2.5">
+                  <div className="text-[11px] text-slate-500">Auto Knot</div>
+                  <div className="mt-0.5 tabular-nums text-xs font-semibold text-slate-900">
+                    {fmt(building.detected_knot_yr, ' yr', 2)}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

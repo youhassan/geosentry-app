@@ -73,6 +73,8 @@ export interface BuildingProperties {
   end_2020_residual_mm: number | null
   late_breach_95ci: boolean | null
   selected_model: string | null
+  detected_knot_yr: number | null
+  backtest_rmse_mm: number | null
 }
 
 export interface BuildingGeoJSONFeature {

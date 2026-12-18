@@ -64,6 +64,11 @@ def _build_building_explanation(question: str, b: dict[str, Any]) -> str:
                 "",
                 f"**Forecast Assessment ({model}):**",
                 f"- 6-month / 12-month delta: `{fc_6m}` / `{fc_12m}` (projected net: `{proj_12m}`)",
+                *(
+                    [f"- Backtest holdout RMSE: `{_fmt(b.get('backtest_rmse_mm'), ' mm')}`"]
+                    if b.get("backtest_rmse_mm") is not None
+                    else []
+                ),
                 f"- Backtest check: {breach_note}.",
             ]
         )

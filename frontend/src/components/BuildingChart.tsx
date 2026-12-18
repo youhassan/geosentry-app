@@ -104,6 +104,7 @@ export function BuildingChart({ building, timeseries }: BuildingChartProps) {
 
       if (hasExplicit) {
         points[points.length - 1].forecast_mm = lastHist.disp_mm
+        points[points.length - 1].ci_range = [lastHist.disp_mm, lastHist.disp_mm]
         for (const fp of timeseries.forecast) {
           const ci: [number, number] | null =
             fp.lower_95_mm != null && fp.upper_95_mm != null
