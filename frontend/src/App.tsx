@@ -41,7 +41,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
 
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(
-    'cluster14',
+    null,
   )
   const [selectedHazard, setSelectedHazard] = useState<HazardLevel | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -53,6 +53,7 @@ export function App() {
   const [fitBoundsTarget, setFitBoundsTarget] = useState<{
     bounds: [number, number, number, number]
     seq: number
+    instant?: boolean
   } | null>(null)
   const [flyToTarget, setFlyToTarget] = useState<{
     lat: number
@@ -75,12 +76,16 @@ export function App() {
         setClusters(clusterData)
         setAllBuildings(buildingData)
 
-        const initialCluster =
-          clusterData.find((c) => c.cluster_id === 'cluster14') ??
-          clusterData[0]
-        if (initialCluster) {
-          setSelectedClusterId(initialCluster.cluster_id)
-          setFitBoundsTarget({ bounds: initialCluster.bounds, seq: 1 })
+        const lastCluster =
+          clusterData.length > 0 ? clusterData[clusterData.length - 1] : null
+        if (lastCluster) {
+          setSelectedClusterId(lastCluster.cluster_id)
+          setSelectedHazard(null)
+          setFitBoundsTarget({
+            bounds: lastCluster.bounds,
+            seq: 1,
+            instant: true,
+          })
         }
       } catch (err) {
         if (!cancelled) {

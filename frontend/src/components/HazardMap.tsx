@@ -24,6 +24,7 @@ interface HazardMapProps {
   fitBoundsTarget: {
     bounds: [number, number, number, number]
     seq: number
+    instant?: boolean
   } | null
   flyToTarget: {
     lat: number
@@ -120,6 +121,7 @@ export function HazardMap({
   const mapRef = useRef<maplibregl.Map | null>(null)
   const popupRef = useRef<maplibregl.Popup | null>(null)
   const currentBasemapRef = useRef<BasemapMode>(basemap)
+  const styleReadyRef = useRef(false)
 
   const geojsonRef = useRef<BuildingGeoJSON>(geojson)
   const selectedIdRef = useRef<string | null>(selectedBuildingId)
@@ -132,7 +134,7 @@ export function HazardMap({
   onSelectRef.current = onSelectBuilding
 
   const syncLayers = (map: maplibregl.Map) => {
-    if (!map.isStyleLoaded()) return
+    if (!styleReadyRef.current) return
 
     const selId = selectedIdRef.current ?? ''
     const mode = currentBasemapRef.current
@@ -327,7 +329,14 @@ export function HazardMap({
     popupRef.current = popup
 
     map.on('style.load', () => {
+      styleReadyRef.current = true
       syncLayers(map)
+    })
+
+    map.on('styledata', () => {
+      if (styleReadyRef.current && !map.getSource(SOURCE_ID)) {
+        syncLayers(map)
+      }
     })
 
     map.on('dragstart', () => {
@@ -403,6 +412,7 @@ export function HazardMap({
     mapRef.current = map
 
     return () => {
+      styleReadyRef.current = false
       resizeObserver.disconnect()
       popup.remove()
       map.remove()
@@ -410,27 +420,27 @@ export function HazardMap({
     }
   }, [])
 
-  // Handle basemap switch
+  // Handle basemap switch while preserving active polygons & camera
   useEffect(() => {
     const map = mapRef.current
     if (!map || currentBasemapRef.current === basemap) return
     currentBasemapRef.current = basemap
-    map.setStyle(getBasemapStyle(basemap))
+    styleReadyRef.current = false
+    map.setStyle(getBasemapStyle(basemap), { diff: false })
   }, [basemap])
 
   // Sync GeoJSON data and selected highlight
   useEffect(() => {
     const map = mapRef.current
-    if (!map) return
-    if (map.isStyleLoaded()) {
-      syncLayers(map)
-    }
+    if (!map || !styleReadyRef.current) return
+    syncLayers(map)
   }, [geojson, selectedBuildingId])
 
-  // Smooth fitBounds on cluster switch / Fit View
+  // Fit bounds on initial open (instant) or cluster switch / Fit View (animated)
   useEffect(() => {
     const map = mapRef.current
     if (!map || !fitBoundsTarget) return
+    map.resize()
     const [minLon, minLat, maxLon, maxLat] = fitBoundsTarget.bounds
     const bounds: LngLatBoundsLike = [
       [minLon, minLat],
@@ -439,7 +449,7 @@ export function HazardMap({
     map.fitBounds(bounds, {
       padding: 64,
       maxZoom: 18,
-      duration: 650,
+      duration: fitBoundsTarget.instant ? 0 : 650,
     })
   }, [fitBoundsTarget])
 
