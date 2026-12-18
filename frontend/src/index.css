@@ -1,1 +1,37 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Clean, flat MapLibre hover popup matching PLATEAU civic light UI */
+.geosentry-hover-popup .maplibre-gl-popup-content,
+.geosentry-hover-popup .mapboxgl-popup-content {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  padding: 8px 10px;
+  font-family: "IBM Plex Sans", sans-serif;
+}
+
+.geosentry-hover-popup .maplibre-gl-popup-tip,
+.geosentry-hover-popup .mapboxgl-popup-tip {
+  border-top-color: #ffffff;
+}

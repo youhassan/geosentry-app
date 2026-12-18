@@ -1,0 +1,434 @@
+import { useEffect, useRef } from 'react'
+import maplibregl, {
+  type ExpressionSpecification,
+  type GeoJSONSource,
+  type LngLatBoundsLike,
+} from 'maplibre-gl'
+import {
+  getBasemapStyle,
+  HAZARD_META,
+  type BasemapMode,
+} from '../lib/constants'
+import type {
+  BuildingGeoJSON,
+  BuildingGeoJSONFeature,
+  HazardLevel,
+} from '../types/geosentry'
+
+interface HazardMapProps {
+  geojson: BuildingGeoJSON
+  allFeaturesById: Map<string, BuildingGeoJSONFeature>
+  basemap: BasemapMode
+  selectedBuildingId: string | null
+  onSelectBuilding: (feature: BuildingGeoJSONFeature | null) => void
+  fitBoundsTarget: {
+    bounds: [number, number, number, number]
+    seq: number
+  } | null
+  flyToTarget: {
+    lat: number
+    lon: number
+    seq: number
+  } | null
+}
+
+const SOURCE_ID = 'geosentry-buildings'
+const LAYER_POLY_FILL = 'buildings-polygon-fill'
+const LAYER_POLY_LINE = 'buildings-polygon-line'
+const LAYER_POINT_RING = 'buildings-point-ring'
+const LAYER_POINT_CIRCLE = 'buildings-point-circle'
+const INTERACTIVE_LAYERS = [LAYER_POLY_FILL, LAYER_POINT_CIRCLE]
+
+const HAZARD_COLOR_EXPR: ExpressionSpecification = [
+  'match',
+  ['get', 'hazard_level'],
+  'critical',
+  HAZARD_META.critical.color,
+  'elevated',
+  HAZARD_META.elevated.color,
+  'watchlist',
+  HAZARD_META.watchlist.color,
+  HAZARD_META.normal.color,
+]
+
+function createPopupContent(
+  buildingId: string,
+  hazardLevel: HazardLevel,
+  hazardLabel: string,
+  netDisp: number | null,
+  riskScore: number | null,
+): HTMLElement {
+  const meta = HAZARD_META[hazardLevel] ?? HAZARD_META.normal
+
+  const root = document.createElement('div')
+  root.className = 'min-w-[180px]'
+
+  const top = document.createElement('div')
+  top.className = 'flex items-center justify-between gap-3'
+
+  const idSpan = document.createElement('span')
+  idSpan.className = 'font-mono text-xs font-semibold text-slate-900'
+  idSpan.textContent = buildingId
+
+  const dispSpan = document.createElement('span')
+  dispSpan.className = 'font-mono text-xs font-medium text-slate-700'
+  dispSpan.textContent =
+    netDisp !== null && !Number.isNaN(netDisp)
+      ? `${netDisp.toFixed(1)} mm`
+      : '—'
+
+  top.appendChild(idSpan)
+  top.appendChild(dispSpan)
+
+  const statusRow = document.createElement('div')
+  statusRow.className = 'mt-1 flex items-center gap-1.5'
+
+  const dot = document.createElement('span')
+  dot.className = 'h-2 w-2 rounded-full shrink-0'
+  dot.style.backgroundColor = meta.color
+
+  const labelSpan = document.createElement('span')
+  labelSpan.className = 'text-[11px] text-slate-600 leading-tight'
+  labelSpan.textContent = hazardLabel
+
+  statusRow.appendChild(dot)
+  statusRow.appendChild(labelSpan)
+
+  root.appendChild(top)
+  root.appendChild(statusRow)
+
+  if (riskScore !== null && !Number.isNaN(riskScore)) {
+    const riskRow = document.createElement('div')
+    riskRow.className = 'mt-1 text-[10px] font-mono text-slate-500'
+    riskRow.textContent = `Risk score: ${riskScore.toFixed(3)}`
+    root.appendChild(riskRow)
+  }
+
+  return root
+}
+
+export function HazardMap({
+  geojson,
+  allFeaturesById,
+  basemap,
+  selectedBuildingId,
+  onSelectBuilding,
+  fitBoundsTarget,
+  flyToTarget,
+}: HazardMapProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const mapRef = useRef<maplibregl.Map | null>(null)
+  const popupRef = useRef<maplibregl.Popup | null>(null)
+  const currentBasemapRef = useRef<BasemapMode>(basemap)
+
+  const geojsonRef = useRef<BuildingGeoJSON>(geojson)
+  const selectedIdRef = useRef<string | null>(selectedBuildingId)
+  const featuresByIdRef = useRef(allFeaturesById)
+  const onSelectRef = useRef(onSelectBuilding)
+
+  geojsonRef.current = geojson
+  selectedIdRef.current = selectedBuildingId
+  featuresByIdRef.current = allFeaturesById
+  onSelectRef.current = onSelectBuilding
+
+  const syncLayers = (map: maplibregl.Map) => {
+    if (!map.isStyleLoaded()) return
+
+    const selId = selectedIdRef.current ?? ''
+    const ringColor =
+      currentBasemapRef.current === 'light' ? '#0F172A' : '#FFFFFF'
+
+    const existingSource = map.getSource(SOURCE_ID) as GeoJSONSource | undefined
+    if (!existingSource) {
+      map.addSource(SOURCE_ID, {
+        type: 'geojson',
+        data: geojsonRef.current as unknown as GeoJSON.FeatureCollection,
+      })
+    } else {
+      existingSource.setData(
+        geojsonRef.current as unknown as GeoJSON.FeatureCollection,
+      )
+    }
+
+    if (!map.getLayer(LAYER_POLY_FILL)) {
+      map.addLayer({
+        id: LAYER_POLY_FILL,
+        type: 'fill',
+        source: SOURCE_ID,
+        filter: [
+          'in',
+          ['geometry-type'],
+          ['literal', ['Polygon', 'MultiPolygon']],
+        ],
+        paint: {
+          'fill-color': HAZARD_COLOR_EXPR,
+          'fill-opacity': [
+            'case',
+            ['==', ['get', 'building_id'], selId],
+            0.88,
+            0.68,
+          ],
+        },
+      })
+    } else {
+      map.setPaintProperty(LAYER_POLY_FILL, 'fill-opacity', [
+        'case',
+        ['==', ['get', 'building_id'], selId],
+        0.88,
+        0.68,
+      ])
+    }
+
+    if (!map.getLayer(LAYER_POLY_LINE)) {
+      map.addLayer({
+        id: LAYER_POLY_LINE,
+        type: 'line',
+        source: SOURCE_ID,
+        filter: [
+          'in',
+          ['geometry-type'],
+          ['literal', ['Polygon', 'MultiPolygon']],
+        ],
+        paint: {
+          'line-color': [
+            'case',
+            ['==', ['get', 'building_id'], selId],
+            ringColor,
+            '#FFFFFF',
+          ],
+          'line-width': [
+            'case',
+            ['==', ['get', 'building_id'], selId],
+            2.5,
+            1,
+          ],
+        },
+      })
+    } else {
+      map.setPaintProperty(LAYER_POLY_LINE, 'line-color', [
+        'case',
+        ['==', ['get', 'building_id'], selId],
+        ringColor,
+        '#FFFFFF',
+      ])
+      map.setPaintProperty(LAYER_POLY_LINE, 'line-width', [
+        'case',
+        ['==', ['get', 'building_id'], selId],
+        2.5,
+        1,
+      ])
+    }
+
+    if (!map.getLayer(LAYER_POINT_CIRCLE)) {
+      map.addLayer({
+        id: LAYER_POINT_CIRCLE,
+        type: 'circle',
+        source: SOURCE_ID,
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: {
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            10,
+            4.5,
+            15,
+            7,
+            18,
+            10,
+          ],
+          'circle-color': HAZARD_COLOR_EXPR,
+          'circle-stroke-color': '#FFFFFF',
+          'circle-stroke-width': 1.5,
+        },
+      })
+    }
+
+    if (!map.getLayer(LAYER_POINT_RING)) {
+      map.addLayer({
+        id: LAYER_POINT_RING,
+        type: 'circle',
+        source: SOURCE_ID,
+        filter: [
+          'all',
+          ['==', ['geometry-type'], 'Point'],
+          ['==', ['get', 'building_id'], selId],
+        ],
+        paint: {
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            10,
+            8,
+            15,
+            12,
+            18,
+            15.5,
+          ],
+          'circle-color': 'rgba(0,0,0,0)',
+          'circle-stroke-color': ringColor,
+          'circle-stroke-width': 2.5,
+        },
+      })
+    } else {
+      map.setFilter(LAYER_POINT_RING, [
+        'all',
+        ['==', ['geometry-type'], 'Point'],
+        ['==', ['get', 'building_id'], selId],
+      ])
+      map.setPaintProperty(LAYER_POINT_RING, 'circle-stroke-color', ringColor)
+    }
+  }
+
+  // Initialize MapLibre instance once
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const map = new maplibregl.Map({
+      container,
+      style: getBasemapStyle(currentBasemapRef.current),
+      center: [140.28, 35.58],
+      zoom: 11,
+      attributionControl: { compact: true },
+    })
+
+    map.addControl(
+      new maplibregl.NavigationControl({ showCompass: true }),
+      'top-right',
+    )
+    map.addControl(
+      new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }),
+      'bottom-left',
+    )
+
+    const popup = new maplibregl.Popup({
+      closeButton: false,
+      closeOnClick: false,
+      offset: 10,
+      className: 'geosentry-hover-popup',
+    })
+    popupRef.current = popup
+
+    map.on('style.load', () => {
+      syncLayers(map)
+    })
+
+    map.on('mousemove', (e) => {
+      const activeLayers = INTERACTIVE_LAYERS.filter((id) =>
+        Boolean(map.getLayer(id)),
+      )
+      if (activeLayers.length === 0) return
+
+      const hits = map.queryRenderedFeatures(e.point, { layers: activeLayers })
+      if (!hits.length) {
+        map.getCanvas().style.cursor = ''
+        popup.remove()
+        return
+      }
+
+      map.getCanvas().style.cursor = 'pointer'
+      const rawProps = hits[0].properties ?? {}
+      const bid = String(rawProps.building_id ?? '')
+      const fullFeat = featuresByIdRef.current.get(bid)
+      const props = fullFeat?.properties
+
+      const content = createPopupContent(
+        bid,
+        (props?.hazard_level ?? rawProps.hazard_level ?? 'normal') as HazardLevel,
+        String(props?.hazard_label ?? rawProps.hazard_label ?? ''),
+        props?.net_disp_mm ??
+          (rawProps.net_disp_mm !== undefined
+            ? Number(rawProps.net_disp_mm)
+            : null),
+        props?.final_risk_score ??
+          (rawProps.final_risk_score !== undefined
+            ? Number(rawProps.final_risk_score)
+            : null),
+      )
+
+      const coords: [number, number] = props
+        ? [props.centroid_lon, props.centroid_lat]
+        : [e.lngLat.lng, e.lngLat.lat]
+
+      popup.setLngLat(coords).setDOMContent(content).addTo(map)
+    })
+
+    map.on('click', (e) => {
+      const activeLayers = INTERACTIVE_LAYERS.filter((id) =>
+        Boolean(map.getLayer(id)),
+      )
+      if (activeLayers.length === 0) return
+
+      const hits = map.queryRenderedFeatures(e.point, { layers: activeLayers })
+      if (!hits.length) return
+
+      const bid = String(hits[0].properties?.building_id ?? '')
+      const fullFeat = featuresByIdRef.current.get(bid)
+      if (fullFeat) {
+        onSelectRef.current(fullFeat)
+      }
+    })
+
+    const resizeObserver = new ResizeObserver(() => {
+      map.resize()
+    })
+    resizeObserver.observe(container)
+
+    mapRef.current = map
+
+    return () => {
+      resizeObserver.disconnect()
+      popup.remove()
+      map.remove()
+      mapRef.current = null
+    }
+  }, [])
+
+  // Handle basemap switch
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || currentBasemapRef.current === basemap) return
+    currentBasemapRef.current = basemap
+    map.setStyle(getBasemapStyle(basemap))
+  }, [basemap])
+
+  // Sync GeoJSON data and selected highlight
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    if (map.isStyleLoaded()) {
+      syncLayers(map)
+    }
+  }, [geojson, selectedBuildingId])
+
+  // Smooth fitBounds on cluster switch / Fit View
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !fitBoundsTarget) return
+    const [minLon, minLat, maxLon, maxLat] = fitBoundsTarget.bounds
+    const bounds: LngLatBoundsLike = [
+      [minLon, minLat],
+      [maxLon, maxLat],
+    ]
+    map.fitBounds(bounds, {
+      padding: 64,
+      maxZoom: 17,
+      duration: 650,
+    })
+  }, [fitBoundsTarget])
+
+  // Smooth flyTo when selecting a building from list/search
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !flyToTarget) return
+    map.flyTo({
+      center: [flyToTarget.lon, flyToTarget.lat],
+      zoom: Math.max(map.getZoom(), 17),
+      duration: 550,
+    })
+  }, [flyToTarget])
+
+  return <div ref={containerRef} className="h-full w-full" />
+}
