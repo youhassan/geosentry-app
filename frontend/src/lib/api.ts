@@ -3,11 +3,17 @@ import type {
   BuildingGeoJSON,
   ChatRequest,
   ChatResponse,
+  ChatStatusResponse,
   ClusterSummary,
   HazardLevel,
 } from '../types/geosentry'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? ''
+
+export function resolveApiUrl(path: string): string {
+  if (path.startsWith('http://') || path.startsWith('https://')) return path
+  return `${API_BASE}${path}`
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, init)
@@ -41,6 +47,10 @@ export async function fetchBuildingDetail(
   return requestJson<BuildingDetailResponse>(
     `/api/buildings/${encodeURIComponent(buildingId)}`,
   )
+}
+
+export async function fetchChatStatus(): Promise<ChatStatusResponse> {
+  return requestJson<ChatStatusResponse>('/api/chat/status')
 }
 
 export async function sendChatMessage(

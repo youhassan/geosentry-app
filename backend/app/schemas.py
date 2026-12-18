@@ -139,14 +139,27 @@ class ChatRequest(BaseModel):
     building_id: str | None = None
     cluster_id: str | None = None
     history: list[ChatHistoryItem] = Field(default_factory=list)
+    lang: Literal["auto", "en", "ar"] = "auto"
+    api_key: str | None = None
 
 
 class ChatResponse(BaseModel):
     answer: str
     sources: list[str] = Field(default_factory=list)
-    mode: Literal["placeholder", "rag"]
+    mode: Literal["rag", "offline_report", "placeholder"]
     context_building_id: str | None = None
     context_cluster_id: str | None = None
+    images: list[str] = Field(default_factory=list)
+    tools_used: list[str] = Field(default_factory=list)
+    model_used: str | None = None
+
+
+class ChatStatusResponse(BaseModel):
+    assistant_name: str = "Radar Sweep"
+    has_server_api_key: bool
+    default_model: str
+    fast_model: str
+    knowledge_chunks: int
 
 
 class HealthResponse(BaseModel):

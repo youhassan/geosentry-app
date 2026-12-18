@@ -77,32 +77,55 @@ def run_verification() -> None:
     assert client.get("/api/buildings/DOES_NOT_EXIST").status_code == 404
     print("[PASS] GET /api/buildings/{id} & /api/buildings/{id}/timeseries")
 
-    # 5. Context-aware Chat endpoint (selected building, inline ID mention, cluster summary)
+    # 5. Radar Sweep RAG status + Chat endpoints (English & Arabic, building, cluster, plots, BM25)
+    r_status = client.get("/api/chat/status")
+    assert r_status.status_code == 200, r_status.text
+    st = r_status.json()
+    assert st["assistant_name"] == "Radar Sweep"
+    assert st["knowledge_chunks"] > 20
+    print("[PASS] GET /api/chat/status ->", st)
+
     r = client.post(
         "/api/chat",
-        json={"message": "Why is this building flagged critical?", "building_id": "KJ14_00086"},
+        json={
+            "message": "Why is this building flagged critical? Also plot its time series.",
+            "building_id": "KJ14_00086",
+        },
     )
     assert r.status_code == 200, r.text
     chat_b = r.json()
     assert chat_b["context_building_id"] == "KJ14_00086"
     assert chat_b["context_cluster_id"] == "cluster14"
-    assert "-67.19 mm" in chat_b["answer"]
+    assert "KJ14_00086" in chat_b["answer"]
+    assert "-67.19" in chat_b["answer"]
+    if chat_b.get("images"):
+        r_plot = client.get(chat_b["images"][0])
+        assert r_plot.status_code == 200
+        assert r_plot.headers["content-type"] == "image/png"
 
     r_mention = client.post(
         "/api/chat",
-        json={"message": "Can you check kj12_00020 radar confidence?"},
+        json={"message": "اشرحلي حالة المبنى kj12_00020 والتنبؤ بتاعه"},
     )
     assert r_mention.status_code == 200
     assert r_mention.json()["context_building_id"] == "KJ12_00020"
+    assert "KJ12_00020" in r_mention.json()["answer"]
 
     r_cluster = client.post(
         "/api/chat",
-        json={"message": "Which buildings should engineers inspect first?", "cluster_id": "cluster14"},
+        json={"message": "Summarize this cluster and its top buildings", "cluster_id": "cluster14"},
     )
     assert r_cluster.status_code == 200
     assert r_cluster.json()["context_cluster_id"] == "cluster14"
-    assert "Top Priority Buildings" in r_cluster.json()["answer"]
-    print("[PASS] POST /api/chat (building context, ID auto-detect, cluster overview)")
+    assert "cluster14" in r_cluster.json()["answer"]
+
+    r_know = client.post(
+        "/api/chat",
+        json={"message": "What is LOS displacement and coherence in the glossary?"},
+    )
+    assert r_know.status_code == 200
+    assert len(r_know.json()["answer"]) > 50
+    print("[PASS] POST /api/chat & GET /api/chat/plots/{file} (Radar Sweep EN/AR + plots + BM25)")
 
     # 6. OpenAPI schema check
     r_openapi = client.get("/openapi.json")
@@ -116,6 +139,8 @@ def run_verification() -> None:
         "/api/buildings/{building_id}",
         "/api/buildings/{building_id}/timeseries",
         "/api/chat",
+        "/api/chat/status",
+        "/api/chat/plots/{filename}",
     }
     assert expected.issubset(paths), f"Missing OpenAPI paths: {expected - paths}"
     print("[PASS] OpenAPI /docs schema verified:", sorted(paths))

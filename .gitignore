@@ -17,8 +17,10 @@ backend/.env
 frontend/.env
 frontend/.env.local
 
-# Local roadmap notes
+# Local roadmap notes & runtime RAG artifacts
 ROADMAP.md
+data/processed/rag_plots/
+backend/app/rag/answer_cache.json
 
 # OS & Editor
 .DS_Store

@@ -20,6 +20,7 @@ def _parse_origins(raw: str | None) -> list[str]:
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",
+        "http://127.0.0.1:3000",
     ]
     if not raw:
         return default_origins
@@ -28,6 +29,14 @@ def _parse_origins(raw: str | None) -> list[str]:
         if origin not in parsed:
             parsed.append(origin)
     return parsed
+
+
+def _resolve_gemini_key() -> str:
+    for var in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "LLM_API_KEY"):
+        val = os.getenv(var, "").strip()
+        if val:
+            return val
+    return ""
 
 
 @dataclass(frozen=True)
@@ -48,8 +57,16 @@ class Settings:
     admin_password: str = field(
         default_factory=lambda: os.getenv("ADMIN_PASSWORD", "change-me").strip()
     )
-    llm_api_key: str = field(
-        default_factory=lambda: os.getenv("LLM_API_KEY", "").strip()
+    gemini_api_key: str = field(default_factory=_resolve_gemini_key)
+    gemini_model: str = field(
+        default_factory=lambda: os.getenv(
+            "GEMINI_MODEL", "gemini-flash-latest"
+        ).strip()
+    )
+    gemini_fast_model: str = field(
+        default_factory=lambda: os.getenv(
+            "GEMINI_FAST_MODEL", "gemini-flash-lite-latest"
+        ).strip()
     )
     cors_origins: list[str] = field(
         default_factory=lambda: _parse_origins(os.getenv("CORS_ORIGINS"))

@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BuildingInspectorSidebar } from './components/BuildingInspectorSidebar'
+import {
+  ChatPopup,
+  type ExternalChatTrigger,
+} from './components/ChatPopup'
 import { ControlSidebar } from './components/ControlSidebar'
 import { HazardMap } from './components/HazardMap'
 import { TopHeader } from './components/TopHeader'
@@ -8,6 +12,7 @@ import type { BasemapMode } from './lib/constants'
 import type {
   BuildingGeoJSON,
   BuildingGeoJSONFeature,
+  BuildingProperties,
   ClusterSummary,
   HazardCounts,
   HazardLevel,
@@ -47,6 +52,10 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [basemap, setBasemap] = useState<BasemapMode>('light')
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chatTrigger, setChatTrigger] = useState<ExternalChatTrigger | null>(
+    null,
+  )
   const [selectedBuilding, setSelectedBuilding] =
     useState<BuildingGeoJSONFeature | null>(null)
 
@@ -208,6 +217,48 @@ export function App() {
     [],
   )
 
+  const handleSelectBuildingById = useCallback(
+    (buildingId: string) => {
+      const feat = allFeaturesById.get(buildingId)
+      if (!feat) return
+      if (
+        selectedClusterId &&
+        feat.properties.cluster_id !== selectedClusterId
+      ) {
+        setSelectedClusterId(feat.properties.cluster_id)
+      }
+      setSelectedHazard(null)
+      setSelectedBuilding(feat)
+      setFlyToTarget((prev) => ({
+        lat: feat.properties.centroid_lat,
+        lon: feat.properties.centroid_lon,
+        seq: (prev?.seq ?? 0) + 1,
+      }))
+    },
+    [allFeaturesById, selectedClusterId],
+  )
+
+  const handleOpenChatForBuilding = useCallback(
+    (building: BuildingProperties) => {
+      setChatOpen(true)
+      setChatTrigger((prev) => ({
+        prompt: `Explain why building ${building.building_id} has its current hazard status, summarize its radar kinematics and 2021 forecast, and state the recommended action.`,
+        buildingId: building.building_id,
+        clusterId: building.cluster_id,
+        seq: (prev?.seq ?? 0) + 1,
+      }))
+    },
+    [],
+  )
+
+  const selectedClusterObj = useMemo(
+    () =>
+      selectedClusterId
+        ? (clusters.find((c) => c.cluster_id === selectedClusterId) ?? null)
+        : null,
+    [clusters, selectedClusterId],
+  )
+
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-white text-slate-900">
       <TopHeader
@@ -221,7 +272,8 @@ export function App() {
         onBasemapChange={setBasemap}
         leftSidebarOpen={leftSidebarOpen}
         onToggleLeftSidebar={() => setLeftSidebarOpen((v) => !v)}
-        onFitView={() => triggerFitForCluster(selectedClusterId)}
+        chatOpen={chatOpen}
+        onToggleChat={() => setChatOpen((v) => !v)}
       />
 
       <div className="flex-1 min-h-0 w-full flex overflow-hidden">
@@ -249,6 +301,16 @@ export function App() {
             onSelectBuilding={setSelectedBuilding}
             fitBoundsTarget={fitBoundsTarget}
             flyToTarget={flyToTarget}
+            onFitView={() => triggerFitForCluster(selectedClusterId)}
+          />
+
+          <ChatPopup
+            open={chatOpen}
+            onClose={() => setChatOpen(false)}
+            selectedBuilding={selectedBuilding?.properties ?? null}
+            selectedCluster={selectedClusterObj}
+            onSelectBuildingById={handleSelectBuildingById}
+            externalTrigger={chatTrigger}
           />
 
           {loading && (
@@ -276,6 +338,7 @@ export function App() {
           <BuildingInspectorSidebar
             building={selectedBuilding.properties}
             onClose={() => setSelectedBuilding(null)}
+            onOpenChatForBuilding={handleOpenChatForBuilding}
           />
         )}
       </div>

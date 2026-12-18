@@ -84,3 +84,12 @@
 .geosentry-hover-popup .maplibregl-popup-tip {
   border-top-color: #ffffff;
 }
+
+/* Native MapLibre control button alignment for Fit View inside the top-right zoom/compass column */
+.geosentry-map .maplibregl-ctrl-group button.geosentry-fit-ctrl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e293b;
+  cursor: pointer;
+}

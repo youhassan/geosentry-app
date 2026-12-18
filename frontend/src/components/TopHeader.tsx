@@ -1,4 +1,4 @@
-import { Crosshair, PanelLeft, Search, X } from 'lucide-react'
+import { Bot, PanelLeft, Search, X } from 'lucide-react'
 import type { BasemapMode } from '../lib/constants'
 import type { ClusterSummary } from '../types/geosentry'
 
@@ -13,7 +13,8 @@ interface TopHeaderProps {
   onBasemapChange: (mode: BasemapMode) => void
   leftSidebarOpen: boolean
   onToggleLeftSidebar: () => void
-  onFitView: () => void
+  chatOpen: boolean
+  onToggleChat: () => void
 }
 
 const BASEMAP_OPTIONS: { id: BasemapMode; label: string }[] = [
@@ -33,7 +34,8 @@ export function TopHeader({
   onBasemapChange,
   leftSidebarOpen,
   onToggleLeftSidebar,
-  onFitView,
+  chatOpen,
+  onToggleChat,
 }: TopHeaderProps) {
   return (
     <header className="h-13 w-full shrink-0 border-b border-slate-200 bg-white px-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
@@ -91,7 +93,7 @@ export function TopHeader({
         </select>
       </div>
 
-      {/* Right: Basemap switcher + Fit View */}
+      {/* Right: Basemap switcher + Radar Sweep AI Assistant toggle */}
       <div className="flex items-center gap-2 shrink-0 justify-self-end">
         <div
           role="group"
@@ -119,12 +121,17 @@ export function TopHeader({
 
         <button
           type="button"
-          onClick={onFitView}
-          aria-label="Fit view"
-          title="Fit view"
-          className="h-8 w-8 rounded-md bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+          onClick={onToggleChat}
+          aria-label="Toggle Radar Sweep AI assistant"
+          aria-expanded={chatOpen}
+          title="Radar Sweep AI Assistant"
+          className={`h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+            chatOpen
+              ? 'bg-slate-900 text-white'
+              : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
+          }`}
         >
-          <Crosshair className="h-4 w-4" />
+          <Bot className="h-4 w-4" />
         </button>
       </div>
     </header>

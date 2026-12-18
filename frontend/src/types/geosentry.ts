@@ -127,12 +127,25 @@ export interface ChatRequest {
   building_id?: string | null
   cluster_id?: string | null
   history?: ChatHistoryItem[]
+  lang?: 'auto' | 'en' | 'ar'
+  api_key?: string | null
 }
 
 export interface ChatResponse {
   answer: string
   sources: string[]
-  mode: 'placeholder' | 'rag'
+  mode: 'rag' | 'offline_report' | 'placeholder'
   context_building_id: string | null
   context_cluster_id: string | null
+  images?: string[]
+  tools_used?: string[]
+  model_used?: string | null
+}
+
+export interface ChatStatusResponse {
+  assistant_name: string
+  has_server_api_key: boolean
+  default_model: string
+  fast_model: string
+  knowledge_chunks: number
 }

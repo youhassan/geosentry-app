@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import maplibregl, {
   type ExpressionSpecification,
   type GeoJSONSource,
+  type IControl,
   type LngLatBoundsLike,
 } from 'maplibre-gl'
 import {
@@ -31,6 +32,7 @@ interface HazardMapProps {
     lon: number
     seq: number
   } | null
+  onFitView: () => void
 }
 
 const SOURCE_ID = 'geosentry-buildings'
@@ -108,6 +110,40 @@ function createPopupContent(
   return root
 }
 
+class FitViewControl implements IControl {
+  private container: HTMLDivElement | null = null
+  private onClick: () => void
+
+  constructor(onClick: () => void) {
+    this.onClick = onClick
+  }
+
+  onAdd(): HTMLElement {
+    const group = document.createElement('div')
+    group.className = 'maplibregl-ctrl maplibregl-ctrl-group'
+
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'geosentry-fit-ctrl-btn'
+    btn.title = 'Fit view'
+    btn.setAttribute('aria-label', 'Fit view')
+    btn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>'
+    btn.addEventListener('click', () => {
+      this.onClick()
+    })
+
+    group.appendChild(btn)
+    this.container = group
+    return group
+  }
+
+  onRemove(): void {
+    this.container?.remove()
+    this.container = null
+  }
+}
+
 export function HazardMap({
   geojson,
   allFeaturesById,
@@ -116,6 +152,7 @@ export function HazardMap({
   onSelectBuilding,
   fitBoundsTarget,
   flyToTarget,
+  onFitView,
 }: HazardMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -127,11 +164,13 @@ export function HazardMap({
   const selectedIdRef = useRef<string | null>(selectedBuildingId)
   const featuresByIdRef = useRef(allFeaturesById)
   const onSelectRef = useRef(onSelectBuilding)
+  const onFitViewRef = useRef(onFitView)
 
   geojsonRef.current = geojson
   selectedIdRef.current = selectedBuildingId
   featuresByIdRef.current = allFeaturesById
   onSelectRef.current = onSelectBuilding
+  onFitViewRef.current = onFitView
 
   const syncLayers = (map: maplibregl.Map) => {
     if (!styleReadyRef.current) return
@@ -313,6 +352,10 @@ export function HazardMap({
 
     map.addControl(
       new maplibregl.NavigationControl({ showCompass: true }),
+      'top-right',
+    )
+    map.addControl(
+      new FitViewControl(() => onFitViewRef.current()),
       'top-right',
     )
     map.addControl(
