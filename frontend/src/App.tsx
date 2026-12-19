@@ -50,7 +50,7 @@ export function App({ onNavigateAdmin }: { onNavigateAdmin?: () => void } = {}) 
   )
   const [selectedHazard, setSelectedHazard] = useState<HazardLevel | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [basemap, setBasemap] = useState<BasemapMode>('light')
+  const [basemap, setBasemap] = useState<BasemapMode>('satellite')
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
   const [chatOpen, setChatOpen] = useState(false)
   const [chatTrigger, setChatTrigger] = useState<ExternalChatTrigger | null>(
