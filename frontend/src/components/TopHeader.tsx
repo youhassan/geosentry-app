@@ -47,11 +47,10 @@ export function TopHeader({
           type="button"
           onClick={onToggleLeftSidebar}
           title={leftSidebarOpen ? 'Hide control panel' : 'Show control panel'}
-          className={`h-8 w-8 shrink-0 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
-            leftSidebarOpen
+          className={`h-8 w-8 shrink-0 rounded-md flex items-center justify-center transition-colors cursor-pointer ${leftSidebarOpen
               ? 'bg-slate-900 text-white'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-          }`}
+            }`}
         >
           <PanelLeft className="h-4 w-4" />
         </button>
@@ -109,11 +108,10 @@ export function TopHeader({
                 key={opt.id}
                 type="button"
                 onClick={() => onBasemapChange(opt.id)}
-                className={`px-2.5 py-1 text-xs rounded transition-colors cursor-pointer ${
-                  active
+                className={`px-2.5 py-1 text-xs rounded transition-colors cursor-pointer ${active
                     ? 'bg-white text-slate-900 font-medium shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 {opt.label}
               </button>
@@ -127,11 +125,10 @@ export function TopHeader({
           aria-label="Toggle Radar Sweep AI assistant"
           aria-expanded={chatOpen}
           title="Radar Sweep AI Assistant"
-          className={`h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
-            chatOpen
+          className={`h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${chatOpen
               ? 'bg-slate-900 text-white'
               : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-          }`}
+            }`}
         >
           <Bot className="h-4 w-4" />
         </button>
@@ -141,7 +138,7 @@ export function TopHeader({
             type="button"
             onClick={onNavigateAdmin}
             aria-label="Open Admin Panel"
-            title="Admin Panel (/admin)"
+            title="Admin Panel"
             className="h-8 w-8 rounded-md flex items-center justify-center bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
           >
             <ShieldCheck className="h-4 w-4" />
