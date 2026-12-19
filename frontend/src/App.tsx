@@ -85,13 +85,12 @@ export function App({ onNavigateAdmin }: { onNavigateAdmin?: () => void } = {}) 
         setClusters(clusterData)
         setAllBuildings(buildingData)
 
-        const lastCluster =
-          clusterData.length > 0 ? clusterData[clusterData.length - 1] : null
-        if (lastCluster) {
-          setSelectedClusterId(lastCluster.cluster_id)
+        const firstCluster = clusterData.length > 0 ? clusterData[0] : null
+        if (firstCluster) {
+          setSelectedClusterId(firstCluster.cluster_id)
           setSelectedHazard(null)
           setFitBoundsTarget({
-            bounds: lastCluster.bounds,
+            bounds: firstCluster.bounds,
             seq: 1,
             instant: true,
           })
