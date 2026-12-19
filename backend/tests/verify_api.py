@@ -246,6 +246,12 @@ def run_verification() -> None:
         "/api/chat",
         "/api/chat/status",
         "/api/chat/plots/{filename}",
+        "/api/admin/login",
+        "/api/admin/status",
+        "/api/admin/upload",
+        "/api/admin/sync-supabase",
+        "/api/admin/rag/refresh",
+        "/api/admin/rag/knowledge",
     }
     assert expected.issubset(paths), f"Missing OpenAPI paths: {expected - paths}"
     print("[PASS] OpenAPI /docs schema verified:", sorted(paths))
@@ -294,6 +300,38 @@ def run_verification() -> None:
     assert len(sb_ts["forecast"]) == 30
     assert len(sb_loader.get_top_risk_buildings(cluster_id="cluster14", limit=5)) == 5
     print("[PASS] Step 6 Supabase upsert & SupabaseDataLoader round-trip verified")
+
+    # 8. Step 7 Admin endpoints verification (auth, status, rag refresh, validation)
+    r_bad_login = client.post("/api/admin/login", json={"password": "__wrong_password__"})
+    assert r_bad_login.status_code == 401
+    r_good_login = client.post(
+        "/api/admin/login", json={"password": app_settings.admin_password}
+    )
+    assert r_good_login.status_code == 200
+    assert r_good_login.json()["authenticated"] is True
+
+    r_unauth_status = client.get("/api/admin/status")
+    assert r_unauth_status.status_code == 401
+
+    admin_headers = {"X-Admin-Password": app_settings.admin_password}
+    r_admin_status = client.get("/api/admin/status", headers=admin_headers)
+    assert r_admin_status.status_code == 200
+    admin_status_json = r_admin_status.json()
+    assert admin_status_json["cluster_count"] == 3
+    assert admin_status_json["building_count"] == 424
+    assert len(admin_status_json["knowledge_files"]) >= 1
+
+    r_rag_refresh = client.post("/api/admin/rag/refresh", headers=admin_headers)
+    assert r_rag_refresh.status_code == 200
+    assert r_rag_refresh.json()["rag_status"]["knowledge_chunks"] > 0
+
+    r_empty_upload = client.post(
+        "/api/admin/upload",
+        headers=admin_headers,
+        data={"uploaded_by": "verify_api"},
+    )
+    assert r_empty_upload.status_code == 400
+    print("[PASS] Step 7 /api/admin auth, status, RAG refresh & upload validation verified")
 
 
 if __name__ == "__main__":

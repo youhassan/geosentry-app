@@ -1,4 +1,4 @@
-import { Bot, PanelLeft, Search, X } from 'lucide-react'
+import { Bot, PanelLeft, Search, ShieldCheck, X } from 'lucide-react'
 import type { BasemapMode } from '../lib/constants'
 import type { ClusterSummary } from '../types/geosentry'
 
@@ -15,6 +15,7 @@ interface TopHeaderProps {
   onToggleLeftSidebar: () => void
   chatOpen: boolean
   onToggleChat: () => void
+  onNavigateAdmin?: () => void
 }
 
 const BASEMAP_OPTIONS: { id: BasemapMode; label: string }[] = [
@@ -36,6 +37,7 @@ export function TopHeader({
   onToggleLeftSidebar,
   chatOpen,
   onToggleChat,
+  onNavigateAdmin,
 }: TopHeaderProps) {
   return (
     <header className="h-13 w-full shrink-0 border-b border-slate-200 bg-white px-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
@@ -133,6 +135,18 @@ export function TopHeader({
         >
           <Bot className="h-4 w-4" />
         </button>
+
+        {onNavigateAdmin && (
+          <button
+            type="button"
+            onClick={onNavigateAdmin}
+            aria-label="Open Admin Panel"
+            title="Admin Panel (/admin)"
+            className="h-8 w-8 rounded-md flex items-center justify-center bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="h-4 w-4" />
+          </button>
+        )}
       </div>
     </header>
   )

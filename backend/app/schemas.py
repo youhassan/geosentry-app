@@ -167,3 +167,55 @@ class HealthResponse(BaseModel):
     data_source: str
     cluster_count: int
     building_count: int
+
+
+class AdminLoginRequest(BaseModel):
+    password: str = Field(..., min_length=1)
+
+
+class AdminLoginResponse(BaseModel):
+    authenticated: bool
+
+
+class AdminKnowledgeFile(BaseModel):
+    name: str
+    size_bytes: int
+
+
+class AdminUploadLogEntry(BaseModel):
+    id: str | None = None
+    cluster_id: str | None = None
+    uploaded_by: str
+    buildings_upserted: int
+    notes: str | None = None
+    created_at: str | None = None
+
+
+class AdminStatusResponse(BaseModel):
+    data_source: str
+    supabase_configured: bool
+    supabase_counts: dict[str, int] | None = None
+    supabase_error: str | None = None
+    cluster_count: int
+    building_count: int
+    clusters: list[ClusterSummary] = Field(default_factory=list)
+    rag_status: ChatStatusResponse
+    knowledge_files: list[AdminKnowledgeFile] = Field(default_factory=list)
+    recent_uploads: list[AdminUploadLogEntry] = Field(default_factory=list)
+
+
+class AdminUploadResponse(BaseModel):
+    status: str = "ok"
+    saved_files: list[str] = Field(default_factory=list)
+    clusters_processed: int
+    buildings_processed: int
+    supabase_synced: bool
+    supabase_summary: dict[str, int] | None = None
+    rag_refreshed: bool
+    knowledge_chunks: int
+
+
+class AdminRagRefreshResponse(BaseModel):
+    status: str = "ok"
+    rag_status: ChatStatusResponse
+    knowledge_files: list[AdminKnowledgeFile] = Field(default_factory=list)

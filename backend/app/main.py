@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import buildings, chat, clusters
+from app.routers import admin, buildings, chat, clusters
 from app.schemas import HealthResponse
 from app.services.data_loader import data_loader
 
@@ -44,3 +44,4 @@ def health_check() -> dict:
 app.include_router(clusters.router)
 app.include_router(buildings.router)
 app.include_router(chat.router)
+app.include_router(admin.router)

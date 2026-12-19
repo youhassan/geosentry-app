@@ -149,3 +149,47 @@ export interface ChatStatusResponse {
   fast_model: string
   knowledge_chunks: number
 }
+
+export interface AdminKnowledgeFile {
+  name: string
+  size_bytes: number
+}
+
+export interface AdminUploadLogEntry {
+  id: string | null
+  cluster_id: string | null
+  uploaded_by: string
+  buildings_upserted: number
+  notes: string | null
+  created_at: string | null
+}
+
+export interface AdminStatusResponse {
+  data_source: string
+  supabase_configured: boolean
+  supabase_counts: Record<string, number> | null
+  supabase_error: string | null
+  cluster_count: number
+  building_count: number
+  clusters: ClusterSummary[]
+  rag_status: ChatStatusResponse
+  knowledge_files: AdminKnowledgeFile[]
+  recent_uploads: AdminUploadLogEntry[]
+}
+
+export interface AdminUploadResponse {
+  status: string
+  saved_files: string[]
+  clusters_processed: number
+  buildings_processed: number
+  supabase_synced: boolean
+  supabase_summary: Record<string, number> | null
+  rag_refreshed: boolean
+  knowledge_chunks: number
+}
+
+export interface AdminRagRefreshResponse {
+  status: string
+  rag_status: ChatStatusResponse
+  knowledge_files: AdminKnowledgeFile[]
+}

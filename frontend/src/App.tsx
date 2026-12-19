@@ -36,7 +36,7 @@ function computeOverallBounds(
   return [minLon, minLat, maxLon, maxLat]
 }
 
-export function App() {
+export function App({ onNavigateAdmin }: { onNavigateAdmin?: () => void } = {}) {
   const [clusters, setClusters] = useState<ClusterSummary[]>([])
   const [allBuildings, setAllBuildings] = useState<BuildingGeoJSON>({
     type: 'FeatureCollection',
@@ -274,6 +274,7 @@ export function App() {
         onToggleLeftSidebar={() => setLeftSidebarOpen((v) => !v)}
         chatOpen={chatOpen}
         onToggleChat={() => setChatOpen((v) => !v)}
+        onNavigateAdmin={onNavigateAdmin}
       />
 
       <div className="flex-1 min-h-0 w-full flex overflow-hidden">

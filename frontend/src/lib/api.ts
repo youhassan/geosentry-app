@@ -1,4 +1,7 @@
 import type {
+  AdminRagRefreshResponse,
+  AdminStatusResponse,
+  AdminUploadResponse,
   BuildingDetailResponse,
   BuildingGeoJSON,
   ChatRequest,
@@ -60,5 +63,70 @@ export async function sendChatMessage(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+  })
+}
+
+export async function adminLogin(password: string): Promise<{ authenticated: boolean }> {
+  return requestJson<{ authenticated: boolean }>('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  })
+}
+
+export async function fetchAdminStatus(
+  password: string,
+): Promise<AdminStatusResponse> {
+  return requestJson<AdminStatusResponse>('/api/admin/status', {
+    headers: { 'X-Admin-Password': password },
+  })
+}
+
+export async function uploadAdminDataset(
+  password: string,
+  formData: FormData,
+): Promise<AdminUploadResponse> {
+  return requestJson<AdminUploadResponse>('/api/admin/upload', {
+    method: 'POST',
+    headers: { 'X-Admin-Password': password },
+    body: formData,
+  })
+}
+
+export async function syncLocalToSupabase(
+  password: string,
+  options?: { reprocess?: boolean; uploaded_by?: string; notes?: string; refresh_rag?: boolean },
+): Promise<AdminUploadResponse> {
+  const form = new FormData()
+  form.set('reprocess', String(options?.reprocess ?? false))
+  form.set('uploaded_by', options?.uploaded_by ?? 'admin')
+  form.set('notes', options?.notes ?? 'Manual admin sync from local processed dataset')
+  form.set('refresh_rag', String(options?.refresh_rag ?? true))
+  return requestJson<AdminUploadResponse>('/api/admin/sync-supabase', {
+    method: 'POST',
+    headers: { 'X-Admin-Password': password },
+    body: form,
+  })
+}
+
+export async function refreshAdminRag(
+  password: string,
+): Promise<AdminRagRefreshResponse> {
+  return requestJson<AdminRagRefreshResponse>('/api/admin/rag/refresh', {
+    method: 'POST',
+    headers: { 'X-Admin-Password': password },
+  })
+}
+
+export async function uploadAdminKnowledge(
+  password: string,
+  file: File,
+): Promise<AdminRagRefreshResponse> {
+  const form = new FormData()
+  form.set('file', file)
+  return requestJson<AdminRagRefreshResponse>('/api/admin/rag/knowledge', {
+    method: 'POST',
+    headers: { 'X-Admin-Password': password },
+    body: form,
   })
 }
