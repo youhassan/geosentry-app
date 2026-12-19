@@ -35,7 +35,7 @@ def health_check() -> dict:
     total_buildings = sum(c["building_count"] for c in all_clusters)
     return {
         "status": "ok",
-        "data_source": settings.data_source,
+        "data_source": data_loader.source_name,
         "cluster_count": len(all_clusters),
         "building_count": total_buildings,
     }

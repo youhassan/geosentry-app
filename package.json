@@ -8,6 +8,8 @@
     "dev:backend": "python backend/run.py",
     "dev:frontend": "npm --prefix frontend run dev",
     "prepare-data": "python backend/scripts/prepare_data.py",
+    "supabase:check": "python backend/scripts/sync_supabase.py --check",
+    "supabase:sync": "python backend/scripts/sync_supabase.py",
     "build": "npm --prefix frontend run build"
   }
 }
