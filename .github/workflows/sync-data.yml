@@ -1,0 +1,83 @@
+name: Sync Upstream InSAR & ML Data -> Supabase
+
+on:
+  repository_dispatch:
+    types: [upstream-data-updated]
+  workflow_dispatch:
+  schedule:
+    # Fallback sync on the 2nd of every month at 06:00 UTC
+    - cron: "0 6 2 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout geosentry-app
+        uses: actions/checkout@v4
+
+      - name: Checkout Upstream InSAR Data (geoSentry)
+        uses: actions/checkout@v4
+        with:
+          repository: MaramZamel123/geoSentry
+          path: _upstream_insar
+          sparse-checkout: data/processed
+
+      - name: Checkout Upstream ML Forecasts (InSAR-Subsidence-ML)
+        uses: actions/checkout@v4
+        with:
+          repository: Bassant120240302/InSAR-Subsidence-ML
+          path: _upstream_ml
+          sparse-checkout: data/processed
+
+      - name: Copy updated CSVs into data/raw
+        run: |
+          mkdir -p data/raw/multi_cluster_anomely/data data/raw/forecasts data/raw/polygons
+
+          find _upstream_insar/data/processed -type f -name "building_features_*.csv" -exec cp {} data/raw/multi_cluster_anomely/data/ \;
+          find _upstream_insar/data/processed -type f -name "building_timeseries_*.csv" -exec cp {} data/raw/multi_cluster_anomely/data/ \;
+
+          if [ -f _upstream_ml/data/processed/all_clusters_final_ranked_buildings.csv ]; then
+            cp _upstream_ml/data/processed/all_clusters_final_ranked_buildings.csv data/raw/multi_cluster_anomely/
+          fi
+          if [ -f _upstream_ml/data/processed/all_clusters_master_report.csv ]; then
+            cp _upstream_ml/data/processed/all_clusters_master_report.csv data/raw/forecasts/
+          fi
+          find _upstream_ml/data/processed -type f -name "*_forecast_curves.csv" -exec cp {} data/raw/forecasts/ \;
+
+          rm -rf _upstream_insar _upstream_ml
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run Step 1 Data Standardization (prepare_data.py)
+        run: python backend/scripts/prepare_data.py
+
+      - name: Sync processed data to Supabase
+        env:
+          DATA_SOURCE: supabase
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python backend/scripts/sync_supabase.py
+
+      - name: Commit and push updated data to main
+        run: |
+          git config user.name "geosentry-sync-bot"
+          git config user.email "bot@geosentry.local"
+          git add data/raw/ data/processed/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(auto): sync upstream InSAR & ML datasets"
+            git pull --rebase
+            git push
+          else
+            echo "No data changes detected."
+          fi
