@@ -448,7 +448,7 @@ export function ChatPopup({
       return bid
         ? [
           `اشرحلي حالة المبنى ${bid} وليه واخد التصنيف ده؟`,
-          `إيه التنبؤ المتوقع للمبنى ${bid} في 2021؟`,
+          `إيه التنبؤ المتوقع للمبنى ${bid} ونموذج التنبؤ المختار؟`,
           'قارن بين المناطق التلاتة من حيث سرعة الهبوط',
           'إيه أهم نقاط الضعف والاقتراحات لتحسين المشروع؟',
         ]
@@ -463,14 +463,14 @@ export function ChatPopup({
     return bid
       ? [
         `Explain why ${bid} got its hazard status and priority tier`,
-        `What is the 2021 forecast and selected model for ${bid}?`,
+        `What is the 12-month forecast and selected model for ${bid}?`,
         'Compare all 3 Kujukuri clusters side by side',
         'Run quality checks and suggest improvements',
       ]
       : [
         `Summarize ${cid} and list its highest-risk buildings`,
         'Compare all 3 Kujukuri clusters side by side',
-        'How do the anomaly ranking and 2021 forecast models work?',
+        'How do the anomaly ranking and forecasting models work?',
         'Run quality checks and suggest next steps',
       ]
   }, [pinBuilding, selectedBuilding, selectedCluster, uiLang])
@@ -700,8 +700,8 @@ export function ChatPopup({
               </div>
               <p className="text-[11px] leading-relaxed text-slate-600">
                 {uiLang === 'ar'
-                  ? 'اسألني عن أي مبنى، أو قارن بين المناطق التلاتة، أو استفسر عن تنبؤات 2021 ومنهجية الرادار.'
-                  : 'Ask about any building polygon, compare the 3 Kujukuri clusters, inspect 2021 forecasts, or audit data quality.'}
+                  ? 'اسألني عن أي مبنى، أو قارن بين المناطق التلاتة، أو استفسر عن تنبؤات ومنهجية الرادار.'
+                  : 'Ask about any building polygon, compare the 3 Kujukuri clusters, inspect forecasts, or audit data quality.'}
               </p>
               {!hasLiveGeminiKey && (
                 <p className="pt-1 text-[10px] text-slate-500">

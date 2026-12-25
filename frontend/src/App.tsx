@@ -241,7 +241,7 @@ export function App({ onNavigateAdmin }: { onNavigateAdmin?: () => void } = {}) 
     (building: BuildingProperties) => {
       setChatOpen(true)
       setChatTrigger((prev) => ({
-        prompt: `Explain why building ${building.building_id} has its current hazard status, summarize its radar kinematics and 2021 forecast, and state the recommended action.`,
+        prompt: `Explain why building ${building.building_id} has its current hazard status, summarize its radar kinematics and 12-month forecast, and state the recommended action.`,
         buildingId: building.building_id,
         clusterId: building.cluster_id,
         seq: (prev?.seq ?? 0) + 1,
