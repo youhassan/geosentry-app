@@ -72,13 +72,21 @@ def build_index():
     chunks = []
     for md in sorted(config.KNOWLEDGE_DIR.glob("*.md")):
         chunks += _chunk_markdown(md.read_text(encoding="utf-8"), f"knowledge/{md.name}")
-    for pattern in config.CODE_GLOBS:
-        for py in sorted(config.PROJECT_ROOT.glob(pattern)):
-            chunks += _chunk_python(py.read_text(encoding="utf-8", errors="ignore"),
-                                    str(py.relative_to(config.PROJECT_ROOT)).replace("\\", "/"))
-    for pattern in config.NOTEBOOK_GLOBS:
-        for nb in sorted(config.PROJECT_ROOT.glob(pattern)):
-            chunks += _chunk_notebook(nb, str(nb.relative_to(config.PROJECT_ROOT)).replace("\\", "/"))
+    from . import tools                                      # numbers of the data in use, written fresh every time
+    chunks += _chunk_markdown(tools.snapshot_markdown(), "knowledge/00_current_snapshot (from the live data)")
+
+    def files(sources):
+        for root, pattern, label in sources:
+            for p in sorted(root.glob(pattern)):
+                rel = str(p.relative_to(root)).replace("\\", "/")
+                yield p, f"{label}/{rel}" if label else rel
+
+    for p, name in files(config.TEXT_SOURCES):
+        chunks += _chunk_markdown(p.read_text(encoding="utf-8", errors="ignore"), name)
+    for p, name in files(config.CODE_SOURCES):
+        chunks += _chunk_python(p.read_text(encoding="utf-8", errors="ignore"), name)
+    for p, name in files(config.NOTEBOOK_SOURCES):
+        chunks += _chunk_notebook(p, name)
     bm25 = BM25Okapi([_tokens(c["section"] + " " + c["text"]) for c in chunks])
     return chunks, bm25
 

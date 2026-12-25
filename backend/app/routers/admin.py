@@ -110,8 +110,7 @@ def _list_knowledge_files() -> list[AdminKnowledgeFile]:
 
 
 def _refresh_rag_caches() -> dict[str, Any]:
-    rag_tools.load.cache_clear()
-    rag_retrieval.build_index.cache_clear()
+    rag_tools.reload()
     rag_retrieval.build_index()
     return get_rag_status()
 

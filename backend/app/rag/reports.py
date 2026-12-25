@@ -39,7 +39,7 @@ def building_report(building_id: str, lang: str = "en") -> tuple[str, list]:
           f"| {T('Indicator', 'المؤشر')} | {T('Value', 'القيمة')} |", "|---|---|",
           f"| {T('Long-term velocity (LOS)', 'السرعة طويلة المدى (LOS)')} | {b['trend_vel_mm_yr']} {mmyr} |",
           f"| {T('Velocity, last 120 days', 'السرعة آخر 120 يوم')} | {b['vel_last_120d_mm_yr']} {mmyr} |",
-          f"| {T('Net displacement 2015–2020', 'الإزاحة الكلية 2015–2020')} | {b['net_disp_mm']} {mm} |",
+          f"| {T('Net displacement (whole record)', 'الإزاحة الكلية (المدة كلها)')} | {b['net_disp_mm']} {mm} |",
           f"| {T('Difference from neighbours (Z)', 'الفرق عن الجيران (Z)')} | {b['neighborhood_z_score']} |",
           f"| {T('Model score (final_risk_score)', 'درجة الموديل (final_risk_score)')} | {b['final_risk_score']} |",
           f"| {T('CUSUM alert', 'تنبيه CUSUM')} | {cusum} |",
@@ -51,19 +51,24 @@ def building_report(building_id: str, lang: str = "en") -> tuple[str, list]:
                  "(pixel ≈80 m), so these numbers describe the ground at this spot, not the building itself.",
                  f"**نقطة الرادار:** `{px['unique_ps_id']}`، ومعاه **{n} مبنى** بنفس القيم بالظبط (البكسل ≈80 م)، "
                  "فالأرقام دي بتوصف الأرض في المكان، مش المبنى نفسه.")]
-    if "forecast_2021" in d:
-        f = d["forecast_2021"]
-        model_line = (
-            [f"- {T('Selected forecast model', 'موديل التنبؤ المختار')}: `{f['selected_model']}` (RMSE: {f.get('backtest_rmse_mm')} {mm})"]
-            if f.get("selected_model")
-            else []
-        )
-        md += ["", f"**{T('2021 forecast', 'التنبؤ لـ 2021')}:**",
-               *model_line,
-               f"- {T('Expected change over 12 months', 'التغيّر المتوقع خلال 12 شهر')}: {f['forecast_12m_delta_mm']} {mm}",
-               f"- {T('Projected net displacement (end 2021)', 'الإزاحة المتوقعة بنهاية 2021')}: {f.get('projected_end2021_net_mm')} {mm}",
-               f"- {T('Breached 95% CI in late 2020', 'كسر حدود الثقة 95% في آخر 2020')}: {f['late_2020_breach_95ci']}",
-               f"- {T('Status', 'الحالة')}: {f['status_2021']}"]
+    era = d.get("velocity_before_and_after_gap")
+    if era:
+        md += ["", T(f"⚠️ **No satellite images Dec 2021 – May 2025.** Velocity before the gap: **{era['before_gap_mm_yr']}**, after it: "
+                     f"**{era['after_gap_mm_yr']}** {mmyr}. Movement during the gap is unknown, so the long-term velocity above is probably too slow.",
+                     f"⚠️ **مفيش صور قمر صناعي من ديسمبر 2021 لمايو 2025.** السرعة قبل الفجوة: **{era['before_gap_mm_yr']}**، وبعدها: "
+                     f"**{era['after_gap_mm_yr']}** {mmyr}. الحركة وقت الفجوة مش معروفة، فالسرعة طويلة المدى اللي فوق غالباً أقل من الحقيقي.")]
+    if "forecast" in d:
+        f = d["forecast"]
+        md += ["", f"**{T('12-month forecast', 'التنبؤ لـ 12 شهر')}:**"]
+        if f.get("forecast_6m_delta_mm") is not None:
+            md.append(f"- {T('Expected change over 6 months', 'التغيّر المتوقع خلال 6 شهور')}: {f['forecast_6m_delta_mm']} {mm} "
+                      f"{T('(more reliable)', '(أدق)')}")
+        md += [f"- {T('Expected change over 12 months', 'التغيّر المتوقع خلال 12 شهر')}: {f['forecast_12m_delta_mm']} {mm}"]
+        if f.get("selected_model"):
+            md.append(f"- {T('Model chosen for this radar point', 'الموديل اللي اتختار للنقطة دي')}: `{f['selected_model']}` "
+                      f"({T('backtest RMSE', 'غلط الاختبار RMSE')} {f.get('backtest_rmse_mm')} {mm})")
+        md += [f"- {T('Breached 95% band at the end of the test', 'كسر حدود الثقة 95% في آخر الاختبار')}: {f['recent_breach_95ci']}",
+               f"- {T('Status', 'الحالة')}: {f['forecast_status']}"]
     notes = []
     if why["decided_by"].startswith("speed rule"):
         notes.append(T("The high tier comes from a **velocity threshold** chosen by the team, not from the model.",
@@ -112,11 +117,35 @@ def cluster_report(cluster_id: str, lang: str = "en") -> tuple[str, list]:
     md += ["", f"**{T('5 fastest-subsiding radar points (one example building each)', 'أسرع 5 نقط رادار في الهبوط (مثال لمبنى على كل نقطة)')}:**",
            "| " + " | ".join(h[:4]) + " |", "|---|---|---|---|"]
     md += [f"| {r['building_id']} | {r['unique_ps_id']} | {r['priority_tier'][:2]} | {r['trend_vel_mm_yr']} |" for r in fast]
+    ev = c.get("median_velocity_mm_yr_before_after_gap")
+    if ev:
+        md += ["", T(f"⚠️ **Data gap (Dec 2021 – May 2025):** median velocity before **{ev['before_gap']}**, after **{ev['after_gap']}** {mmyr}. "
+                     "The whole-record velocity and the tiers are probably diluted by the unmeasured years.",
+                     f"⚠️ **فجوة في البيانات (ديسمبر 2021 – مايو 2025):** وسيط السرعة قبلها **{ev['before_gap']}**، وبعدها **{ev['after_gap']}** {mmyr}. "
+                     "السرعة على المدة كلها والتصنيفات غالباً متأثرة بالسنين اللي ماتقاستش.")]
     if abs(c["median_neighborhood_z"] or 0) < 0.5 and c["share_P1_P2"] > 0.5:
         md += ["", T("⚠️ Most of this cluster is P1/P2 and buildings move together (Z ≈ 0): the tier here comes mostly "
                      "from the **velocity rule**, and the subsidence is **uniform**, not differential.",
                      "⚠️ أغلب المنطقة P1/P2 والمباني بتتحرك زي بعض (Z ≈ 0): التصنيف هنا جاي غالباً من **قاعدة السرعة**، "
                      "والهبوط **منتظم** مش متفاوت.")]
+    fs = tools.forecast_summary(cid)
+    fc = fs.get("clusters", {}).get(cid)
+    if fc:
+        md += ["", f"**{T('12-month forecast', 'التنبؤ لـ 12 شهر')}:**",
+               f"- {T('Median change in 12 months (radar points)', 'وسيط التغيّر خلال 12 شهر (نقط الرادار)')}: "
+               f"{fc['forecast_12m_delta_mm_points']['median']} {mm} "
+               f"({T('range', 'من')} {fc['forecast_12m_delta_mm_points']['min']} {T('to', 'لـ')} "
+               f"{fc['forecast_12m_delta_mm_points']['max']})"]
+        if fc.get("forecast_6m_delta_mm_median") is not None:
+            md.append(f"- {T('Median change in 6 months', 'وسيط التغيّر خلال 6 شهور')}: {fc['forecast_6m_delta_mm_median']} {mm}")
+        if fc.get("backtest_rmse_mm_median") is not None:
+            md.append(f"- {T('Median backtest error (RMSE)', 'وسيط غلط الاختبار (RMSE)')}: {fc['backtest_rmse_mm_median']} {mm}")
+        if fc.get("winning_models_points"):
+            md.append(f"- {T('Winning models (points)', 'الموديلات اللي كسبت (نقط)')}: "
+                      + ", ".join(f"{k}: {v}" for k, v in fc["winning_models_points"].items()))
+        if fc.get("forecast_status_buildings"):
+            md += ["", f"| {T('Forecast status', 'حالة التنبؤ')} | {T('Buildings', 'المباني')} |", "|---|---|"]
+            md += [f"| {k} | {v} |" for k, v in fc["forecast_status_buildings"].items()]
     img = tools.plot_cluster_map(cid).get("image")
     return "\n".join(md), [img] if img else []
 
@@ -143,6 +172,12 @@ def _checks_ar(c):
     v = c["value"]
     try:
         n = c["check"]
+        if n == "satellite data gap":
+            return ("فجوة في صور القمر", f"مفيش صور لمدة {v} يوم، ومفيش أي زوج صور بيربط قبلها ببعدها. الحركة وقتها مش معروفة، "
+                    "والسرعة طويلة المدى والإزاحة الكلية غالباً أقل من الحقيقي.", "احسب السرعة والتصنيف قبل الفجوة وبعدها كل واحد لوحده (L9).")
+        if n == "ML results behind radar data":
+            return ("نتايج الموديل أقدم من بيانات الرادار", f"بيانات الرادار وصلت لـ {v}، والموديل لسه ما اشتغلش عليها.",
+                    "شغّل الـ workflow بتاع InSAR-Subsidence-ML.")
         if n == "buildings per radar pixel":
             return ("عدد المباني لكل نقطة رادار", f"{nums[0]} مبنى بيتشاركوا {nums[1]} نقطة رادار (≈80 م).",
                     "استخدم HyP3 looks 10x2 (≈40 م) أو 5x1 (≈20 م). شوف القيد L1.")

@@ -10,8 +10,7 @@
   settlement and angular distortion per building.
 
 ## L2 – Clusters processed separately (different references)
-- Each cluster has its own MintPy run, reference pixel and reference date (7: 2020-03-23, 12: 2020-02-28,
-  14: 2020-04-16). Velocities of different clusters are not on exactly the same reference, yet one model is trained
+- Each cluster has its own MintPy run, reference pixel and reference date (see snapshot). Velocities of different clusters are not on exactly the same reference, yet one model is trained
   on all of them.
 - Suggestion: run MintPy once over one large area containing all clusters with one manually chosen stable
   reference (mintpy.reference.lalo) outside the subsidence area.
@@ -24,9 +23,9 @@
 - Suggestion: set deramp = no, choose a stable reference, export time series and velocity from the same file.
 
 ## L4 – Rules dominate the tiers
-- 130 of 197 P1/P2 buildings have final_risk_score < 0.35; they are high because of severe_physical.
-  In cluster 12, 91 % of buildings are P1/P2 because the whole area sinks ≈10 mm/yr, while their neighbourhood
-  z-scores are ≈0 (uniform motion). Uniform subsidence is usually less damaging than differential settlement.
+- In the 2015–2020 results 130 of 197 P1/P2 buildings were high only because of severe_physical, and
+  91 % of cluster 12 was P1/P2 because the whole area moved ≈10 mm/yr, while their neighbourhood
+  z-scores were ≈0 (uniform motion). Uniform subsidence is usually less damaging than differential settlement.
 - Thresholds (−5, −8, −9, −10 mm/yr, 0.35) are team choices; justify them or present them as assumptions.
 
 ## L5 – Few independent samples and no labels
@@ -36,16 +35,31 @@
 ## L6 – LOS, not vertical
 - One ascending track only. Values are LOS. Using ascending 39 + descending 46 would allow vertical/east-west decomposition.
 
-## L7 – Forecast caveats (cluster 14)
-- Hinges at 2.5 and 4.5 years were chosen after seeing the data; no simple baseline (line + annual cycle) was compared;
-  the 95 % band uses only residual noise so it is too narrow for extrapolation.
-- PS_00052's "late-2020 collapse" rests on the last ~4 months with ±10 mm noise; confirm before calling it a collapse.
-- Suggestion: process Sentinel-1 2021 and compare with the 2021 forecast – a real out-of-sample test.
+## L7 – Forecast caveats
+- See the caveats in knowledge/00_current_snapshot (forecast summary) and knowledge/05_forecasting.md.
+- Suggestions: horizon-dependent intervals, seasonal ETS/SARIMA, rename "Active Accelerating Hazard" to "Active Subsidence",
+  report 6-month results as the main number, rolling-origin backtests.
 
 ## L8 – Data choice
-- The AOI was chosen from ALOS 2006–2011 (UD.geo.tif) but analysed with Sentinel-1 2015–2020.
+- The AOI was chosen from ALOS 2006–2011 (UD.geo.tif) but analysed with Sentinel-1 from 2015 onwards.
   Morishita's Sentinel-1 LiCSBAS dataset for 2014–2020 (Zenodo record 4243151, Kanto files 131_Kanto_…) can be used
   to choose AOIs from the same period.
+
+## L9 – Satellite data gap December 2021 – May 2025 (most important weakness of the current results)
+- No images were used in this period, and pairs are limited to 48 days, so no interferogram connects the two parts. The movement
+  during the gap is not measured; the time series simply continues at almost the same level.
+- Effect: long-term velocity, total displacement, and therefore the tiers, are pulled towards "stable". The drop in P1/P2 after the
+  update must not be presented as proof that the ground stabilised.
+- The forecasting script handles the gap (it trains only on the images after it); the anomaly script and the feature script do not.
+- The team README explains the gap by the Sentinel-1B failure (Dec 2021) until Sentinel-1C. Sentinel-1A kept flying in that
+  period, so it is worth checking in the ASF catalogue whether images on other tracks exist.
+- Suggestions: per-era velocities and tiers; risk from the after-gap part; never quote total displacement across the gap;
+  bridge it with another track, long-interval pairs, GNSS or levelling.
+
+## L10 – Results changed between processing runs
+- For the same buildings and the same period (2015–2020), velocities of the old and new MintPy runs hardly agree in ranking within a cluster
+  (correlations about 0.3, −0.3 and 0.0 for clusters 7, 12, 14) and are shifted by up to ≈4 mm/yr. The automatic reference
+  point/date and the network changed. Fix one stable reference point (mintpy.reference.lalo) so results are repeatable.
 
 ## Validation ideas
 - GNSS (GEONET) stations and Chiba prefecture levelling data for Kujukuri.
