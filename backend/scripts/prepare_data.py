@@ -439,10 +439,16 @@ def build_cluster_timeseries(
                         historical.append({"date": iso_date, "disp_mm": val})
 
                 uid = bprops.get("unique_ps_id")
-                fc_series = (
+                raw_fc = (
                     forecast_curves.get(bid)
                     or (forecast_curves.get(uid) if uid else None)
                     or []
+                )
+                last_hist_date = historical[-1]["date"] if historical else None
+                fc_series = (
+                    [pt for pt in raw_fc if pt["date"] > last_hist_date]
+                    if last_hist_date
+                    else raw_fc
                 )
 
                 by_cluster.setdefault(cid, {})[bid] = {

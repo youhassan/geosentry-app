@@ -52,28 +52,12 @@ export const SATELLITE_STYLE: StyleSpecification = {
       maxzoom: 19,
       attribution: 'Tiles © Esri',
     },
-    'carto-labels': {
-      type: 'raster',
-      tiles: [
-        'https://basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png',
-      ],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: '© OpenStreetMap contributors © CARTO',
-    },
   },
   layers: [
     {
       id: 'esri-world-imagery-layer',
       type: 'raster',
       source: 'esri-world-imagery',
-      minzoom: 0,
-      maxzoom: 22,
-    },
-    {
-      id: 'carto-labels-layer',
-      type: 'raster',
-      source: 'carto-labels',
       minzoom: 0,
       maxzoom: 22,
     },

@@ -99,13 +99,16 @@ export function BuildingChart({ building, timeseries }: BuildingChartProps) {
 
       const lastHist = hist[hist.length - 1]
       const lastSmooth = smoothed[smoothed.length - 1]
-      const hasExplicit = timeseries.forecast.length > 0
+      const futureForecast = timeseries.forecast.filter(
+        (fp) => fp.date > lastHist.date,
+      )
+      const hasExplicit = futureForecast.length > 0
       let hasProj = false
 
       if (hasExplicit) {
         points[points.length - 1].forecast_mm = lastHist.disp_mm
         points[points.length - 1].ci_range = [lastHist.disp_mm, lastHist.disp_mm]
-        for (const fp of timeseries.forecast) {
+        for (const fp of futureForecast) {
           const ci: [number, number] | null =
             fp.lower_95_mm != null && fp.upper_95_mm != null
               ? [fp.lower_95_mm, fp.upper_95_mm]
