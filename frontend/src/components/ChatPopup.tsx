@@ -830,8 +830,8 @@ export function ChatPopup({
           disabled={sending}
           placeholder={
             uiLang === 'ar'
-              ? 'اسأل عن مبنى، منطقة، أو تنبؤ 2021...'
-              : 'Ask about a building, cluster, or 2021 forecast...'
+              ? 'اسأل عن مبنى، منطقة، أو تنبؤ...'
+              : 'Ask about a building, cluster, or forecast...'
           }
           className="h-8 flex-1 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none disabled:opacity-60"
         />
