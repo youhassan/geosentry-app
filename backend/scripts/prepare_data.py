@@ -212,7 +212,9 @@ def classify_hazard(
     forecast_status = None
     if forecast_row:
         forecast_status = parse_str(
-            forecast_row.get("hazard_status") or forecast_row.get("status_2021")
+            forecast_row.get("hazard_status")
+            or forecast_row.get("forecast_status")
+            or forecast_row.get("status_2021")
         )
 
     if forecast_status:
