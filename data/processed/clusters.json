@@ -4,11 +4,11 @@
     "name": "Kujukuri — Cluster 7",
     "region": "Kujukuri, Chiba, Japan",
     "building_count": 152,
-    "has_forecast": true,
+    "has_forecast": false,
     "geometry_mode": "polygon",
     "date_start": "2015-05-07",
-    "date_end": "2020-12-24",
-    "date_count": 146,
+    "date_end": "2026-12-12",
+    "date_count": 230,
     "center": {
       "lat": 35.374171,
       "lon": 140.247568
@@ -21,22 +21,22 @@
     ],
     "counts": {
       "critical": 0,
-      "elevated": 11,
-      "watchlist": 19,
-      "normal": 122
+      "elevated": 6,
+      "watchlist": 45,
+      "normal": 101
     },
-    "last_updated": "2026-12-19T04:41:42+00:00"
+    "last_updated": "2026-12-25T06:12:53+00:00"
   },
   {
     "cluster_id": "cluster12",
     "name": "Kujukuri — Cluster 12",
     "region": "Kujukuri, Chiba, Japan",
     "building_count": 186,
-    "has_forecast": true,
+    "has_forecast": false,
     "geometry_mode": "polygon",
     "date_start": "2015-05-07",
-    "date_end": "2020-12-24",
-    "date_count": 147,
+    "date_end": "2026-12-12",
+    "date_count": 231,
     "center": {
       "lat": 35.714581,
       "lon": 140.364419
@@ -48,23 +48,23 @@
       35.716277
     ],
     "counts": {
-      "critical": 169,
+      "critical": 0,
       "elevated": 0,
-      "watchlist": 17,
-      "normal": 0
+      "watchlist": 60,
+      "normal": 126
     },
-    "last_updated": "2026-12-19T04:41:42+00:00"
+    "last_updated": "2026-12-25T06:12:53+00:00"
   },
   {
     "cluster_id": "cluster14",
     "name": "Kujukuri — Cluster 14",
     "region": "Kujukuri, Chiba, Japan",
     "building_count": 86,
-    "has_forecast": true,
+    "has_forecast": false,
     "geometry_mode": "polygon",
     "date_start": "2015-05-07",
-    "date_end": "2020-12-24",
-    "date_count": 147,
+    "date_end": "2026-12-12",
+    "date_count": 231,
     "center": {
       "lat": 35.651138,
       "lon": 140.238326
@@ -76,11 +76,11 @@
       35.652109
     ],
     "counts": {
-      "critical": 11,
-      "elevated": 6,
-      "watchlist": 40,
-      "normal": 29
+      "critical": 0,
+      "elevated": 3,
+      "watchlist": 11,
+      "normal": 72
     },
-    "last_updated": "2026-12-19T04:41:42+00:00"
+    "last_updated": "2026-12-25T06:12:53+00:00"
   }
 ]
