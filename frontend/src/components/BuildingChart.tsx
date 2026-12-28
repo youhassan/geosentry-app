@@ -571,7 +571,7 @@ export function BuildingChart({ building, timeseries }: BuildingChartProps) {
     <div className="flex items-center justify-between gap-2 mb-2">
       <div className="min-w-0">
         <div className="text-xs font-semibold text-slate-900">
-          PS-InSAR Displacement Curve
+          SBAS-InSAR Displacement Curve
         </div>
         <div className="text-[11px] text-slate-500 tabular-nums truncate">
           {visibleData[0]?.date} → {visibleData[visibleData.length - 1]?.date} (
