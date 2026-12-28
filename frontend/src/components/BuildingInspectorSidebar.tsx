@@ -195,7 +195,7 @@ export function BuildingInspectorSidebar({
                 </div>
               </div>
               <div className="rounded-md bg-slate-50 p-2.5">
-                <div className="text-[11px] text-slate-500">Late-2020 95% CI</div>
+                <div className="text-[11px] text-slate-500">Recent 95% CI</div>
                 <div className="mt-0.5 text-xs font-semibold text-slate-900">
                   {building.late_breach_95ci === null
                     ? '—'
