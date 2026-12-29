@@ -193,11 +193,15 @@ export function HazardMap({
     if (!existingSource) {
       map.addSource(SOURCE_ID, {
         type: 'geojson',
-        data: geojsonRef.current as unknown as GeoJSON.FeatureCollection,
+        data: geojsonRef.current as unknown as Parameters<
+          GeoJSONSource['setData']
+        >[0],
       })
     } else {
       existingSource.setData(
-        geojsonRef.current as unknown as GeoJSON.FeatureCollection,
+        geojsonRef.current as unknown as Parameters<
+          GeoJSONSource['setData']
+        >[0],
       )
     }
 
