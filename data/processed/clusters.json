@@ -25,7 +25,7 @@
       "watchlist": 111,
       "normal": 35
     },
-    "last_updated": "2027-01-01T14:39:50+00:00"
+    "last_updated": "2027-01-02T12:44:02+00:00"
   },
   {
     "cluster_id": "cluster12",
@@ -53,7 +53,7 @@
       "watchlist": 60,
       "normal": 126
     },
-    "last_updated": "2027-01-01T14:39:50+00:00"
+    "last_updated": "2027-01-02T12:44:02+00:00"
   },
   {
     "cluster_id": "cluster14",
@@ -81,6 +81,6 @@
       "watchlist": 11,
       "normal": 72
     },
-    "last_updated": "2027-01-01T14:39:50+00:00"
+    "last_updated": "2027-01-02T12:44:02+00:00"
   }
 ]
